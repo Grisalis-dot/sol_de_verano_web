@@ -46,7 +46,7 @@ export default function LogoForm() {
     handleSubmit,
     watch,
     reset,
-    formState: { errors },
+    formState: { errors: formErrors },
   } = useForm<LogoFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -90,7 +90,7 @@ export default function LogoForm() {
     setIsLoading(true);
     try {
       const file = data.logoFile;
-      const storageRef = ref(storage, `logo/${file.name}`);
+      const storageRef = ref(storage, `logo/${Date.now()}-${file.name}`);
       const uploadResult = await uploadBytes(storageRef, file);
       
       const downloadURL = await getDownloadURL(uploadResult.ref);
@@ -101,7 +101,7 @@ export default function LogoForm() {
       toast({ title: 'Logo actualizado', description: 'El nuevo logo se mostrará en toda la web.' });
       reset();
     } catch (error) {
-      console.error("Error updating hero image:", error);
+      console.error("Error updating logo:", error);
       toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen.' });
     } finally {
       setIsLoading(false);
@@ -141,7 +141,7 @@ export default function LogoForm() {
                     className="file:text-foreground"
                     {...register('logoFile')}
                 />
-                {errors.logoFile && <p className="text-sm text-destructive">{errors.logoFile.message}</p>}
+                {formErrors.logoFile && <p className="text-sm text-destructive">{formErrors.logoFile.message}</p>}
             </div>
             
             <Button type="submit" disabled={isLoading}>

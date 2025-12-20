@@ -38,14 +38,14 @@ export default function HeroImageForm() {
     return doc(firestore, 'settings', 'homepage');
   }, [firestore]);
 
-  const { data: settings, isLoading: isLoadingSettings } = useDoc<{ heroImageUrl: string }>(settingsDocRef);
+  const { data: settings, isLoading: isLoadingSettings, error } = useDoc<{ heroImageUrl: string }>(settingsDocRef);
 
   const {
     register,
     handleSubmit,
     watch,
     reset,
-    formState: { errors },
+    formState: { errors: formErrors },
   } = useForm<HeroImageFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -89,7 +89,7 @@ export default function HeroImageForm() {
     setIsLoading(true);
     try {
       const file = data.heroImageFile;
-      const storageRef = ref(storage, `hero/${file.name}`);
+      const storageRef = ref(storage, `hero/${Date.now()}-${file.name}`);
       const uploadResult = await uploadBytes(storageRef, file);
       
       const downloadURL = await getDownloadURL(uploadResult.ref);
@@ -140,7 +140,7 @@ export default function HeroImageForm() {
                     className="file:text-foreground"
                     {...register('heroImageFile')}
                 />
-                {errors.heroImageFile && <p className="text-sm text-destructive">{errors.heroImageFile.message}</p>}
+                {formErrors.heroImageFile && <p className="text-sm text-destructive">{formErrors.heroImageFile.message}</p>}
             </div>
             
             <Button type="submit" disabled={isLoading}>
