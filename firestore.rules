@@ -74,7 +74,7 @@ service cloud.firestore {
     }
     
     /**
-     * @description Application-wide settings.
+     * @description Application-wide settings (e.g. hero image, logo).
      * @path        /settings/{settingId}
      * @allow       (read) Publicly readable.
      * @allow       (write) Admin-only write access.
@@ -97,15 +97,12 @@ service firebase.storage {
     }
 
     // Public read access for all files is a common pattern for product images
-    // but can be restricted if needed.
+    // and other public assets. This is necessary for the client app to display them.
     match /{allPaths=**} {
       allow read: if true;
+      // Allow write (create, update, delete) only for the administrator.
+      // This secures uploads for products, logo, and hero images.
+      allow write: if isAdmin();
     }
-    
-    // Allow admins to write to any folder (hero, logo, products, etc.)
-    // This rule is broad for simplicity. For stricter security, you could
-    // create specific rules for each folder.
-    // Example: match /hero/{imageName} { allow write: if isAdmin(); }
-    allow write: if isAdmin();
   }
 }
