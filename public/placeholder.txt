@@ -1,0 +1,6 @@
+Esta carpeta es para archivos públicos como imágenes, fuentes o el logo.
+
+Para que tu logo aparezca, sigue estos pasos:
+1. Sube tu archivo de logo a esta carpeta.
+2. Asegúrate de que el nombre del archivo sea exactamente "logo.png" (o "logo.svg", "logo.jpg", etc.).
+3. Si usas un formato diferente a .png, actualiza la ruta en el componente `src/components/layout/header.tsx` para que coincida con tu nombre de archivo.

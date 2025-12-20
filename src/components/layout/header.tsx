@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { ShoppingBag, User as UserIcon, Menu, Shield } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { useAuth } from '@/hooks/use-auth';
@@ -50,7 +51,8 @@ export default function Header() {
         </div>
 
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <span className="font-headline text-2xl font-bold text-primary">Sol de Verano</span>
+          <Image src="/logo.png" alt="Sol de Verano Logo" width={40} height={40} />
+          <span className="hidden sm:inline font-headline text-2xl font-bold text-primary">Sol de Verano</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
           {categories.map((category) => (
@@ -97,7 +99,7 @@ export default function Header() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => logout()}>Cerrar Sesión</DropdownMenuItem>
+                  <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
