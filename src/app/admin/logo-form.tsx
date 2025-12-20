@@ -30,7 +30,7 @@ export default function LogoForm() {
   const firestore = useFirestore();
   const storage = useStorage();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentLogo, setCurrentLogo] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
@@ -59,9 +59,11 @@ export default function LogoForm() {
   useEffect(() => {
     if (settings?.logoUrl) {
       setCurrentLogo(settings.logoUrl);
-      setPreviewImage(settings.logoUrl);
+      if (!logoFile) {
+        setPreviewImage(settings.logoUrl);
+      }
     }
-  }, [settings]);
+  }, [settings, logoFile]);
 
   useEffect(() => {
     if (logoFile && logoFile instanceof File) {
@@ -77,34 +79,40 @@ export default function LogoForm() {
 
 
   const onSubmit = async (data: LogoFormData) => {
-    if (!firestore || !storage || !settingsDocRef) return;
-    if (!data.logoFile) {
-      toast({
-        variant: 'destructive',
-        title: 'No has seleccionado ninguna imagen',
-        description: 'Por favor, selecciona un archivo para subir.',
-      });
-      return;
+    if (!firestore || !storage || !settingsDocRef || !data.logoFile) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Por favor, selecciona una imagen para subir.',
+        });
+        return;
     }
 
-    setIsLoading(true);
+    setIsSubmitting(true);
+    
     try {
-      const file = data.logoFile;
-      const storageRef = ref(storage, `logo/${Date.now()}-${file.name}`);
-      const uploadResult = await uploadBytes(storageRef, file);
-      
-      const downloadURL = await getDownloadURL(uploadResult.ref);
+        const file = data.logoFile;
+        const storageRef = ref(storage, `logo/${Date.now()}-${file.name}`);
+        
+        // 1. Upload the file
+        const uploadResult = await uploadBytes(storageRef, file);
+        
+        // 2. Get the download URL
+        const downloadURL = await getDownloadURL(uploadResult.ref);
 
-      await setDoc(settingsDocRef, { logoUrl: downloadURL }, { merge: true });
+        // 3. Update the document in Firestore
+        await setDoc(settingsDocRef, { logoUrl: downloadURL }, { merge: true });
 
-      setCurrentLogo(downloadURL);
-      toast({ title: 'Logo actualizado', description: 'El nuevo logo se mostrará en toda la web.' });
-      reset();
+        // 4. Update UI and give feedback
+        setCurrentLogo(downloadURL);
+        setPreviewImage(downloadURL);
+        toast({ title: 'Logo actualizado', description: 'El nuevo logo se mostrará en toda la web.' });
+        reset(); 
     } catch (error) {
-      console.error("Error updating logo:", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen.' });
+        console.error("Error updating logo:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen.' });
     } finally {
-      setIsLoading(false);
+        setIsSubmitting(false);
     }
   };
 
@@ -140,12 +148,13 @@ export default function LogoForm() {
                     accept="image/*,.svg"
                     className="file:text-foreground"
                     {...register('logoFile')}
+                    disabled={isSubmitting}
                 />
                 {formErrors.logoFile && <p className="text-sm text-destructive">{formErrors.logoFile.message}</p>}
             </div>
             
-            <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Guardando...' : <><Upload className="mr-2 h-4 w-4" /> Guardar Logo</>}
+            <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Guardando...' : <><Upload className="mr-2 h-4 w-4" /> Guardar Logo</>}
             </Button>
           </form>
         )}
