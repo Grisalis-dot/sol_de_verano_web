@@ -35,7 +35,27 @@ export default function ProductDetailPage() {
   const { data: productData, isLoading } = useCollection<Product>(productQuery);
   const product = productData?.[0];
 
-  const isBeachwear = product?.category === 'ropa-playa';
+  useEffect(() => {
+    if (product) {
+      const isBeachwear = product.category === 'ropa-playa';
+      if (isBeachwear && product.variants && product.variants.length > 0) {
+        const firstAvailableVariant = product.variants.find(v => v.stock > 0);
+        setSelectedVariant(firstAvailableVariant || product.variants[0]);
+      } else {
+        setSelectedVariant(null);
+      }
+    }
+  }, [product]);
+
+  if (isLoading) {
+    return <ProductDetailSkeleton />;
+  }
+  
+  if (!product) {
+    return notFound();
+  }
+  
+  const isBeachwear = product.category === 'ropa-playa';
 
   const colorOptions = useMemo(() => {
     if (!product?.variants) return [];
@@ -65,27 +85,6 @@ export default function ProductDetailPage() {
   }, [selectedColor, product?.variants]);
 
   const currentStock = isBeachwear ? selectedVariant?.stock ?? 0 : product?.stock ?? 0;
-
-  useEffect(() => {
-    if (product && isBeachwear && product.variants && product.variants.length > 0) {
-        // Try to set an available variant first
-        const firstAvailableVariant = product.variants.find(v => v.stock > 0);
-        if (firstAvailableVariant) {
-          setSelectedVariant(firstAvailableVariant);
-        } else {
-          // If none are in stock, just select the first one
-          setSelectedVariant(product.variants[0]);
-        }
-    }
-  }, [product, isBeachwear]);
-
-  if (isLoading) {
-    return <ProductDetailSkeleton />;
-  }
-  
-  if (!product && !isLoading) {
-    notFound();
-  }
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -124,7 +123,7 @@ export default function ProductDetailPage() {
         <div>
           <div className="aspect-square relative w-full overflow-hidden rounded-lg shadow-lg mb-4">
             <Image
-              src={product.images[0]}
+              src={product.images[selectedImage]}
               alt={product.name}
               fill
               className="object-cover transition-opacity duration-300"
