@@ -38,6 +38,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isAdmin() {
+      return request.auth.token.email == 'soldeverano@gmail.com';
+    }
     
     // Checks if the requesting user's UID matches the document's owner ID from the path.
     function isOwner(userId) {
@@ -67,11 +70,7 @@ service cloud.firestore {
      */
     match /products/{productId} {
       allow get, list: if true;
-
-      // CRITICAL: Cannot implement owner-only writes. The 'Product' entity is missing an 'ownerId' or 'creatorId' field.
-      // Writes are disabled until the schema is updated to include an ownership field,
-      // which is necessary to securely identify who is allowed to manage product data.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow create, update, delete: if isAdmin();
     }
 
     /**

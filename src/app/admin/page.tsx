@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ProductForm from './product-form';
 import {
   AlertDialog,
@@ -27,14 +27,26 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const firestore = useFirestore();
   const productsCollection = collection(firestore, 'products');
-  const { data: products, isLoading } = useCollection<Product>(productsCollection);
+  const { data: products, isLoading: productsLoading } = useCollection<Product>(productsCollection);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  
+  const isAdmin = user?.email === 'soldeverano@gmail.com';
+
+  useEffect(() => {
+    if (!authLoading && !isAdmin) {
+      router.replace('/');
+    }
+  }, [user, authLoading, isAdmin, router]);
 
   const handleAddNew = () => {
     setSelectedProduct(null);
@@ -59,6 +71,14 @@ export default function AdminPage() {
       minimumFractionDigits: 0,
     }).format(price * 4000);
   };
+  
+  if (authLoading || !isAdmin) {
+    return (
+        <div className="container flex items-center justify-center min-h-[80vh]">
+            <p>Cargando...</p>
+        </div>
+    );
+  }
 
   return (
     <div className="container py-12">
@@ -82,7 +102,7 @@ export default function AdminPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading ? (
+              {productsLoading ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center">
                     Cargando productos...
@@ -126,7 +146,7 @@ export default function AdminPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center">
-                    No se encontraron productos.
+                    No se encontraron productos. Añade uno para empezar.
                   </TableCell>
                 </TableRow>
               )}

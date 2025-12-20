@@ -20,6 +20,7 @@ export default function Header() {
   const { cart } = useCart();
   const { user, loading, logout } = useAuth();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const isAdmin = user?.email === 'soldeverano@gmail.com';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -90,9 +91,11 @@ export default function Header() {
                   <DropdownMenuItem asChild>
                     <Link href="/profile">Mi Perfil</Link>
                   </DropdownMenuItem>
-                   <DropdownMenuItem asChild>
-                    <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Administración</Link>
-                  </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Administración</Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
                 </DropdownMenuContent>
