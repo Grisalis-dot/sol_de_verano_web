@@ -16,18 +16,18 @@ import { Truck, Lock } from 'lucide-react';
 
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       router.replace('/login?redirect=/checkout');
     }
-    if (cart.length === 0 && user) {
+    if (!loading && user && cart.length === 0) {
       router.replace('/products');
     }
-  }, [user, cart, router]);
+  }, [user, loading, cart, router]);
 
   const handlePlaceOrder = () => {
     setIsLoading(true);
@@ -49,7 +49,7 @@ export default function CheckoutPage() {
   };
   const shippingCost = 15000 / 4000; // Mock shipping cost in USD
 
-  if (!user || cart.length === 0) {
+  if (loading || !user || cart.length === 0) {
     return (
         <div className="container flex items-center justify-center min-h-[80vh]">
             <p>Cargando...</p>

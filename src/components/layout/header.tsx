@@ -18,7 +18,7 @@ import { categories } from '@/lib/data';
 
 export default function Header() {
   const { cart } = useCart();
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -74,28 +74,30 @@ export default function Header() {
             </Button>
           </Link>
 
-          {user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="p-1.5 rounded-full h-auto" aria-label="Menú de usuario">
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                    <UserIcon className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Hola, {user.name.split(' ')[0]}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/profile">Mi Perfil</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button asChild size="sm" className="hidden sm:inline-flex">
-              <Link href="/login">Iniciar Sesión</Link>
-            </Button>
+          {!loading && (
+            user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="p-1.5 rounded-full h-auto" aria-label="Menú de usuario">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                      <UserIcon className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>Hola, {user.name.split(' ')[0]}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile">Mi Perfil</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link href="/login">Iniciar Sesión</Link>
+              </Button>
+            )
           )}
         </div>
       </div>

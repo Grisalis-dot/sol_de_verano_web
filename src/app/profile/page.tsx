@@ -14,16 +14,16 @@ import { User, Package, MapPin, Edit } from 'lucide-react';
 import type { Order } from '@/lib/types';
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       router.replace('/login?redirect=/profile');
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
-  if (!user) {
+  if (loading || !user) {
     return (
         <div className="container flex items-center justify-center min-h-[80vh]">
             <p>Cargando...</p>
@@ -81,7 +81,7 @@ export default function ProfilePage() {
               <CardDescription>Aquí puedes ver todos los pedidos que has realizado.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {user.orders.length > 0 ? user.orders.map(order => (
+              {user.orders && user.orders.length > 0 ? user.orders.map(order => (
                 <div key={order.id} className="border p-4 rounded-lg">
                     <div className="flex justify-between items-start mb-4">
                         <div>
@@ -128,7 +128,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="email">Correo Electrónico</Label>
-                    <Input id="email" type="email" defaultValue={user.email} />
+                    <Input id="email" type="email" defaultValue={user.email} disabled />
                 </div>
                 <Button className="mt-2"><Edit className="mr-2 h-4 w-4" /> Guardar Cambios</Button>
             </CardContent>
@@ -141,7 +141,7 @@ export default function ProfilePage() {
               <CardDescription>Gestiona tus direcciones de envío.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-               {user.addresses.map((address, index) => (
+               {user.addresses && user.addresses.map((address, index) => (
                    <div key={index} className="border p-4 rounded-lg flex justify-between items-center">
                        <p>{address}</p>
                        <Button variant="outline" size="sm">Editar</Button>

@@ -15,29 +15,29 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+// A helper to check if window is defined (so we can use localStorage)
+const isClient = typeof window !== 'undefined';
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    if (!isClient) return [];
+    try {
+      const storedCart = localStorage.getItem('raices-cart');
+      return storedCart ? JSON.parse(storedCart) : [];
+    } catch (e) {
+      console.error("Could not parse cart from localStorage", e);
+      return [];
+    }
+  });
   const { toast } = useToast();
 
   useEffect(() => {
-    // Load cart from localStorage on initial render
-    try {
-      const storedCart = localStorage.getItem('raices-cart');
-      if (storedCart) {
-        setCart(JSON.parse(storedCart));
+    if (isClient) {
+      try {
+        localStorage.setItem('raices-cart', JSON.stringify(cart));
+      } catch (e) {
+        console.error("Could not save cart to localStorage", e);
       }
-    } catch (e) {
-        console.error("Could not parse cart from localStorage", e);
-        localStorage.removeItem('raices-cart');
-    }
-  }, []);
-
-  useEffect(() => {
-    // Save cart to localStorage whenever it changes
-    try {
-      localStorage.setItem('raices-cart', JSON.stringify(cart));
-    } catch (e) {
-      console.error("Could not save cart to localStorage", e);
     }
   }, [cart]);
 
