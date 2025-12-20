@@ -18,7 +18,7 @@ import { categories } from '@/lib/data';
 
 export default function Header() {
   const { cart } = useCart();
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const isAdmin = user?.email === 'soldeverano@gmail.com';
 
@@ -97,7 +97,7 @@ export default function Header() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => useAuth().logout()}>Cerrar Sesión</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
