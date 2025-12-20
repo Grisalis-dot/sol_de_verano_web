@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { products, categories } from '@/lib/data';
+import { categories } from '@/lib/data';
 import ProductCard from '@/components/product-card';
 import {
   Select,
@@ -13,6 +13,10 @@ import {
 } from "@/components/ui/select"
 import { useRouter, usePathname } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Product } from '@/lib/types';
+
 
 function ProductsComponent() {
   const searchParams = useSearchParams();
@@ -20,9 +24,18 @@ function ProductsComponent() {
   const pathname = usePathname();
   const selectedCategory = searchParams.get('category');
 
-  const filteredProducts = selectedCategory
-    ? products.filter((p) => p.category === selectedCategory)
-    : products;
+  const firestore = useFirestore();
+
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const productsCollection = collection(firestore, 'products');
+    if (selectedCategory) {
+      return query(productsCollection, where('category', '==', selectedCategory));
+    }
+    return productsCollection;
+  }, [firestore, selectedCategory]);
+
+  const { data: filteredProducts, isLoading } = useCollection<Product>(productsQuery);
 
   const handleCategoryChange = (slug: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -59,7 +72,17 @@ function ProductsComponent() {
         </div>
       </div>
       
-      {filteredProducts.length > 0 ? (
+      {isLoading ? (
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+         {[...Array(8)].map((_, i) => (
+           <div key={i} className="space-y-2">
+             <Skeleton className="h-64" />
+             <Skeleton className="h-6 w-3/4" />
+             <Skeleton className="h-6 w-1/2" />
+           </div>
+         ))}
+       </div>
+      ) : filteredProducts && filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />

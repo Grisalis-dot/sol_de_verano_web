@@ -2,27 +2,43 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { products } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import type { Product } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Minus, Plus, ShoppingCart, CheckCircle } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
 
-  const product = products.find((p) => p.slug === params.slug) as Product | undefined;
   const { addToCart } = useCart();
+  const firestore = useFirestore();
+
+  const productQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'products'), where('slug', '==', params.slug), limit(1));
+  }, [firestore, params.slug]);
+
+  const { data: productData, isLoading } = useCollection<Product>(productQuery);
+  const product = productData?.[0];
+
+  if (isLoading) {
+    return <ProductDetailSkeleton />;
+  }
   
-  if (!product) {
+  if (!product && !isLoading) {
     notFound();
   }
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    if (product) {
+      addToCart(product, quantity);
+    }
   };
   
   const formatPrice = (price: number) => {
@@ -93,6 +109,33 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
               <ShoppingCart className="mr-2 h-5 w-5" />
               Añadir al carrito
             </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductDetailSkeleton() {
+  return (
+    <div className="container py-12">
+      <div className="grid md:grid-cols-2 gap-8 lg:gap-16">
+        <div>
+          <Skeleton className="aspect-square w-full rounded-lg mb-4" />
+          <div className="flex gap-4">
+            <Skeleton className="w-24 h-24 rounded-md" />
+            <Skeleton className="w-24 h-24 rounded-md" />
+            <Skeleton className="w-24 h-24 rounded-md" />
+          </div>
+        </div>
+        <div className="flex flex-col justify-center space-y-4">
+          <Skeleton className="h-12 w-3/4" />
+          <Skeleton className="h-8 w-1/4" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-6 w-1/3" />
+          <div className="flex gap-4">
+            <Skeleton className="h-12 w-32" />
+            <Skeleton className="h-12 flex-grow" />
           </div>
         </div>
       </div>
