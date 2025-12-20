@@ -27,15 +27,9 @@ export default function Header() {
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const isAdmin = user?.email === 'soldeverano@gmail.com';
 
-  const firestore = useFirestore();
-  const logoSettingsRef = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return doc(firestore, 'settings', 'logo');
-  }, [firestore]);
-
-  const { data: logoSettings, isLoading: isLoadingLogo } = useDoc<HomePageSettings>(logoSettingsRef);
-
-  const logoUrl = logoSettings?.logoUrl || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7xQo2niKOX_WzYmq4ofBGz3f9oGYVQYOCRA&s';
+  // Use the local image from the public folder
+  const logoUrl = '/soldeverano.jpg';
+  const isLoadingLogo = false; // No longer loading from db
 
   const handleLogout = () => {
     logout();
