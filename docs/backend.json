@@ -222,6 +222,22 @@
         "quantity",
         "pricePerUnit"
       ]
+    },
+    "HomePageSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HomePageSettings",
+      "type": "object",
+      "description": "Settings for the homepage.",
+      "properties": {
+        "heroImageUrl": {
+          "type": "string",
+          "description": "URL for the main hero image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "heroImageUrl"
+      ]
     }
   },
   "auth": {
@@ -326,6 +342,17 @@
               "description": "Unique identifier for the order line item."
             }
           ]
+        }
+      },
+      {
+        "path": "/settings/homepage",
+        "definition": {
+          "entityName": "HomePageSettings",
+          "schema": {
+            "$ref": "#/backend/entities/HomePageSettings"
+          },
+          "description": "Stores settings for the homepage, like the hero image URL.",
+          "params": []
         }
       }
     ],

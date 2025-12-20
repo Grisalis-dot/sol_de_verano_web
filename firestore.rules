@@ -133,5 +133,17 @@ service cloud.firestore {
       allow update: if isOwnerOfExistingDoc(userId);
       allow delete: if isOwnerOfExistingDoc(userId);
     }
+
+    /**
+     * @description Application-wide settings.
+     * @path        /settings/{settingId}
+     * @allow       (get) Publicly readable.
+     * @allow       (write) Admin-only write access.
+     * @principle   Centralized configuration with role-based write access.
+     */
+    match /settings/{settingId} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
   }
 }

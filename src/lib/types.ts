@@ -40,3 +40,8 @@ export type User = {
   addresses: string[];
   orders: Order[];
 };
+
+export type HomePageSettings = {
+  id?: string;
+  heroImageUrl: string;
+};

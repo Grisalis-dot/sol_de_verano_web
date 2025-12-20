@@ -3,35 +3,44 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { categories } from '@/lib/data';
 import ProductCard from '@/components/product-card';
 import { ArrowRight } from 'lucide-react';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, limit } from 'firebase/firestore';
-import type { Product } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, limit, doc } from 'firebase/firestore';
+import type { Product, HomePageSettings } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero');
   const firestore = useFirestore();
 
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'products'), limit(4));
   }, [firestore]);
+  
+  const settingsDocRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'settings', 'homepage');
+  }, [firestore]);
 
-  const { data: featuredProducts, isLoading } = useCollection<Product>(productsQuery);
+  const { data: featuredProducts, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
+  const { data: settings, isLoading: isLoadingSettings } = useDoc<HomePageSettings>(settingsDocRef);
+  
+  const heroImageUrl = settings?.heroImageUrl || 'https://images.unsplash.com/photo-1619623523528-6a5d1141975c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxQYWxvbWlubyUyMGJlYWNofGVufDB8fHx8MTc2NzAwMjkxN3ww&ixlib=rb-4.1.0&q=80&w=1080';
+
 
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
       <section className="relative w-full h-[60vh] md:h-[80vh] text-white">
-        {heroImage && (
+        {isLoadingSettings ? (
+          <Skeleton className="w-full h-full" />
+        ) : (
           <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
-            data-ai-hint={heroImage.imageHint}
+            src={heroImageUrl}
+            alt="Fondo de playa de Palomino"
+            data-ai-hint="Palomino beach"
             fill
             className="object-cover"
             priority
@@ -69,7 +78,7 @@ export default function Home() {
                     width={400}
                     height={300}
                     className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-                    data-ai-hint={PlaceHolderImages.find(p => p.imageUrl === category.image)?.imageHint || ''}
+                    data-ai-hint={''}
                   />
                   <div className="p-4 md:p-6 bg-card">
                     <h3 className="font-headline text-xl md:text-2xl font-semibold text-center">{category.name}</h3>
@@ -85,7 +94,7 @@ export default function Home() {
       <section className="py-12 md:py-20">
         <div className="container">
           <h2 className="text-3xl md:text-4xl font-headline font-bold text-center mb-8 md:mb-12">Productos Destacados</h2>
-          {isLoading ? (
+          {isLoadingProducts ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="space-y-2">
