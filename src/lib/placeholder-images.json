@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Artisan weaving a hat",
+      "imageUrl": "https://images.unsplash.com/photo-1760328715276-13719b9a53a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YXJ0aXNhbiUyMHdlYXZpbmd8ZW58MHx8fHwxNzY2MjQ0MTM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "artisan weaving"
+    },
+    {
+      "id": "hat-1",
+      "description": "Classic straw fedora hat",
+      "imageUrl": "https://images.unsplash.com/photo-1568645367936-afb92b45e3bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHJhdyUyMGhhdHxlbnwwfHx8fDE3NjYyMjg1ODZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "straw hat"
+    },
+    {
+      "id": "hat-2",
+      "description": "Wide-brimmed sun hat",
+      "imageUrl": "https://images.unsplash.com/photo-1601980265524-04468b355ac3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdW4lMjBoYXR8ZW58MHx8fHwxNzY2MjMzOTk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sun hat"
+    },
+    {
+      "id": "hat-3",
+      "description": "Elegant black felt hat",
+      "imageUrl": "https://images.unsplash.com/photo-1660237112028-766564f0ac05?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmZWx0JTIwaGF0fGVufDB8fHx8MTc2NjI0NDEzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "felt hat"
+    },
+    {
+      "id": "poncho-1",
+      "description": "Traditional woven poncho",
+      "imageUrl": "https://images.unsplash.com/photo-1756965452489-e6ce7f2c8c52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b3ZlbiUyMHBvbmNob3xlbnwwfHx8fDE3NjYyNDQxMzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woven poncho"
+    },
+    {
+      "id": "poncho-2",
+      "description": "Colorful striped poncho",
+      "imageUrl": "https://images.unsplash.com/photo-1736542357416-ffd70020bf10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjb2xvcmZ1bCUyMHBvbmNob3xlbnwwfHx8fDE3NjYyNDQxMzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "colorful poncho"
+    },
+    {
+      "id": "accessory-1",
+      "description": "Handmade leather belt",
+      "imageUrl": "https://images.unsplash.com/photo-1705493655920-20c572928501?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsZWF0aGVyJTIwYmVsdHxlbnwwfHx8fDE3NjYxNTY1OTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leather belt"
+    },
+    {
+      "id": "accessory-2",
+      "description": "Woven scarf",
+      "imageUrl": "https://images.unsplash.com/photo-1706960784129-82c983b6d8e5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3b3ZlbiUyMHNjYXJmfGVufDB8fHx8MTc2NjEzOTM2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woven scarf"
+    },
+    {
+      "id": "category-hats",
+      "description": "A collection of hats",
+      "imageUrl": "https://images.unsplash.com/photo-1758225502669-5347caee47ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxoYXQlMjBjb2xsZWN0aW9ufGVufDB8fHx8MTc2NjI0NDEzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hat collection"
+    },
+    {
+      "id": "category-romas",
+      "description": "A collection of ponchos/romas",
+      "imageUrl": "https://images.unsplash.com/photo-1580250569064-b2ac463aa820?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cG9uY2hvJTIwY29sbGVjdGlvbnxlbnwwfHx8fDE3NjYyNDQxMzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "poncho collection"
+    },
+    {
+      "id": "category-accessories",
+      "description": "A collection of accessories",
+      "imageUrl": "https://images.unsplash.com/photo-1757361414020-ed0d9f499dbf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhY2Nlc3NvcmllcyUyMGNvbGxlY3Rpb258ZW58MHx8fHwxNzY2MjQ0MTM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "accessories collection"
+    }
+  ]
 }
