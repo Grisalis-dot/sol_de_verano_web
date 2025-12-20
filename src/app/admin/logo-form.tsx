@@ -20,7 +20,7 @@ import type { HomePageSettings } from '@/lib/types';
 const formSchema = z.object({
   logoFile: z
     .custom<FileList>()
-    .transform((file) => (file && file.length > 0 ? file[0] : null))
+    .transform((files) => (files && files.length > 0 ? files[0] : null))
     .nullable(),
 });
 
@@ -62,6 +62,8 @@ export default function LogoForm() {
       if (!logoFile) {
         setPreviewImage(settings.logoUrl);
       }
+    } else {
+      setPreviewImage('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7xQo2niKOX_WzYmq4ofBGz3f9oGYVQYOCRA&s');
     }
   }, [settings, logoFile]);
 
@@ -81,11 +83,11 @@ export default function LogoForm() {
   const onSubmit = async (data: LogoFormData) => {
     if (!firestore || !storage || !settingsDocRef) return;
     
-    if (!data.logoFile) {
+    if (!data.logoFile || !(data.logoFile instanceof File)) {
         toast({
             variant: 'destructive',
             title: 'Error',
-            description: 'Por favor, selecciona una imagen para subir.',
+            description: 'Por favor, selecciona un archivo de imagen válido.',
         });
         return;
     }
@@ -96,23 +98,22 @@ export default function LogoForm() {
         const file = data.logoFile;
         const storageRef = ref(storage, `logo/${Date.now()}-${file.name}`);
         
-        // 1. Upload the file
-        const uploadResult = await uploadBytes(storageRef, file);
-        
-        // 2. Get the download URL
-        const downloadURL = await getDownloadURL(uploadResult.ref);
+        await uploadBytes(storageRef, file);
+        const downloadURL = await getDownloadURL(storageRef);
 
-        // 3. Update the document in Firestore
         await setDoc(settingsDocRef, { logoUrl: downloadURL }, { merge: true });
 
-        // 4. Update UI and give feedback
         setCurrentLogo(downloadURL);
         setPreviewImage(downloadURL);
         toast({ title: 'Logo actualizado', description: 'El nuevo logo se mostrará en toda la web.' });
         reset(); 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error updating logo:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' });
+        toast({ 
+            variant: 'destructive', 
+            title: 'Error', 
+            description: error.message || 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' 
+        });
     } finally {
         setIsSubmitting(false);
     }
@@ -152,7 +153,7 @@ export default function LogoForm() {
                     {...register('logoFile')}
                     disabled={isSubmitting}
                 />
-                {formErrors.logoFile && <p className="text-sm text-destructive">{formErrors.logoFile.message}</p>}
+                {formErrors.logoFile && <p className="text-sm text-destructive">{formErrors.logoFile.message as string}</p>}
             </div>
             
             <Button type="submit" disabled={isSubmitting}>

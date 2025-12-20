@@ -19,7 +19,7 @@ import Image from 'next/image';
 const formSchema = z.object({
   heroImageFile: z
     .custom<FileList>()
-    .transform((file) => (file && file.length > 0 ? file[0] : null))
+    .transform((files) => (files && files.length > 0 ? files[0] : null))
     .nullable(),
 });
 
@@ -50,7 +50,7 @@ export default function HeroImageForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       heroImageFile: null,
-    }
+    },
   });
 
   const heroImageFile = watch('heroImageFile');
@@ -61,9 +61,12 @@ export default function HeroImageForm() {
       if (!heroImageFile) {
         setPreviewImage(settings.heroImageUrl);
       }
+    } else {
+        // Set a default placeholder if no image is in settings
+        setPreviewImage("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxITEhUTExIWFhUXGB8bGBcXGBcZIBcgGBcaGBodHRodHSggGBolGxgaITEhJSorLi4uFx8zODMtNygtLisBCgoKDg0OGxAQGi8lICUvLS0tLzEtLS0tLi0tLS0vLS0uLS0tLS0tLS4rLS0tLS0tLy0tLSstLS0tLS0tLS0tLf/AABEIAQMAwgMBIgACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABLEAACAQIEAwQHAwgIBAUFAAABAhEAAwQSITEFQVEGImFxEzKBkaGxwUJS0QcUI2JygrLwJDNzkqLC4fE0U2OzFRYlQ6MXdNLT4v/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EADARAAICAQMBBwMDBAMAAAAAAAABAhEDEiExQQQTIlFhcfAyocFSkeEjgbHRBTPx/aAAwDAQACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABLEAACAQIEAwQHAwgIBAUFAAABAhEAAwQSITEFQVEGImFxEzKBkaGxwUJS0QcUI2JygrLwJDNzkqLC4fE0U2OzFRYlQ6MXdNLT4v/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EADARAAICAQMBBwMDBAMAAAAAAAABAhEDEiExQQQTIlFhcfAyocFSkeEjgbHRBTPx/9k=");
     }
   }, [settings, heroImageFile]);
-
+  
   useEffect(() => {
     if (heroImageFile && heroImageFile instanceof File) {
       const reader = new FileReader();
@@ -80,11 +83,11 @@ export default function HeroImageForm() {
   const onSubmit = async (data: HeroImageFormData) => {
     if (!firestore || !storage || !settingsDocRef) return;
     
-    if (!data.heroImageFile) {
+    if (!data.heroImageFile || !(data.heroImageFile instanceof File)) {
         toast({
             variant: 'destructive',
             title: 'Error',
-            description: 'Por favor, selecciona una imagen para subir.',
+            description: 'Por favor, selecciona un archivo de imagen válido.',
         });
         return;
     }
@@ -95,23 +98,22 @@ export default function HeroImageForm() {
         const file = data.heroImageFile;
         const storageRef = ref(storage, `hero/${Date.now()}-${file.name}`);
         
-        // 1. Upload the file
-        const uploadResult = await uploadBytes(storageRef, file);
-        
-        // 2. Get the download URL
-        const downloadURL = await getDownloadURL(uploadResult.ref);
+        await uploadBytes(storageRef, file);
+        const downloadURL = await getDownloadURL(storageRef);
 
-        // 3. Update the document in Firestore
         await setDoc(settingsDocRef, { heroImageUrl: downloadURL }, { merge: true });
 
-        // 4. Update UI and give feedback
         setCurrentHeroImage(downloadURL);
         setPreviewImage(downloadURL);
         toast({ title: 'Imagen principal actualizada', description: 'La nueva imagen se mostrará en la página de inicio.' });
         reset();
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error updating hero image:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' });
+        toast({ 
+          variant: 'destructive', 
+          title: 'Error', 
+          description: error.message || 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' 
+        });
     } finally {
         setIsSubmitting(false);
     }
@@ -151,7 +153,7 @@ export default function HeroImageForm() {
                     {...register('heroImageFile')}
                     disabled={isSubmitting}
                 />
-                {formErrors.heroImageFile && <p className="text-sm text-destructive">{formErrors.heroImageFile.message}</p>}
+                {formErrors.heroImageFile && <p className="text-sm text-destructive">{formErrors.heroImageFile.message as string}</p>}
             </div>
             
             <Button type="submit" disabled={isSubmitting}>

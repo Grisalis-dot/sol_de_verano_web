@@ -69,9 +69,9 @@ export default function Header() {
         </div>
 
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          {isLoadingLogo ? <Skeleton className="h-10 w-10" /> : (
+          {isLoadingLogo ? <Skeleton className="h-10 w-10 rounded-full" /> : (
             logoUrl ? (
-              <Image src={logoUrl} alt="Sol de Verano Logo" width={40} height={40} />
+              <Image src={logoUrl} alt="Sol de Verano Logo" width={40} height={40} className="rounded-full" />
             ) : null
           )}
           <span className="hidden sm:inline font-headline text-2xl font-bold text-primary">Sol de Verano</span>

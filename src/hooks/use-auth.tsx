@@ -41,21 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!auth) {
-        // Firebase Auth might not be initialized yet
         if (!loading) setLoading(true);
         return;
     }
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
       if (fbUser) {
         setFirebaseUser(fbUser);
-        // This is a simplified user object. In a real app, you might fetch
-        // additional profile information from Firestore here.
         setUser({
           id: fbUser.uid,
           name: fbUser.displayName || 'Usuario',
           email: fbUser.email || '',
-          addresses: ['Calle Falsa 123, Palomino, La Guajira'], // Mock data
-          orders: mockOrders, // Mock data
+          addresses: ['Calle Falsa 123, Palomino, La Guajira'], 
+          orders: mockOrders, 
         });
       } else {
         setFirebaseUser(null);
@@ -81,12 +78,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await updateProfile(userCredential.user, {
         displayName: name,
       });
-      // Force a reload of the user to get the new display name
-      await userCredential.user.reload();
-      // Update state after profile update
+      
       const updatedUser = getAuth().currentUser;
-      setFirebaseUser(updatedUser);
       if (updatedUser) {
+        // We need to manually set the state because onAuthStateChanged might not fire immediately
+        setFirebaseUser(updatedUser);
         setUser({
             id: updatedUser.uid,
             name: updatedUser.displayName || 'Usuario',
@@ -101,7 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     await signOut(auth);
     router.push('/');
-    router.refresh(); // To ensure server components re-render with the new auth state
   };
 
   return (
