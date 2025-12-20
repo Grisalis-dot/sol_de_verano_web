@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
@@ -41,6 +41,7 @@ const formSchema = z.object({
   category: z.string().min(1, 'Debes seleccionar una categoría.'),
   stock: z.coerce.number().int().min(0, 'El stock no puede ser negativo.'),
   images: z.string().min(1, 'Debes añadir al menos una URL de imagen.'),
+  videos: z.string().optional(),
 });
 
 type ProductFormData = z.infer<typeof formSchema>;
@@ -55,7 +56,6 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
     handleSubmit,
     reset,
     control,
-    setValue,
     formState: { errors },
   } = useForm<ProductFormData>({
     resolver: zodResolver(formSchema),
@@ -70,6 +70,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         category: product.category,
         stock: product.stock,
         images: product.images.join(', '),
+        videos: product.videos ? product.videos.join(', ') : '',
       });
     } else {
       reset({
@@ -79,6 +80,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         category: '',
         stock: 0,
         images: '',
+        videos: '',
       });
     }
   }, [product, reset, isOpen]);
@@ -94,10 +96,15 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
     if (!firestore) return;
     setIsLoading(true);
     
-    const productData = {
-      ...data,
+    const productData: Omit<Product, 'id'> = {
+      name: data.name,
+      description: data.description,
+      price: data.price,
+      category: data.category,
+      stock: data.stock,
       slug: generateSlug(data.name),
-      images: data.images.split(',').map(url => url.trim()),
+      images: data.images.split(',').map(url => url.trim()).filter(url => url),
+      videos: data.videos ? data.videos.split(',').map(url => url.trim()).filter(url => url) : [],
     };
 
     try {
@@ -174,6 +181,12 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             <Input id="images" {...register('images')} placeholder="https://..., https://..." />
             <p className="text-xs text-muted-foreground">Separar múltiples URLs con comas.</p>
             {errors.images && <p className="text-sm text-destructive">{errors.images.message}</p>}
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="videos">URLs de Videos (Opcional)</Label>
+            <Input id="videos" {...register('videos')} placeholder="https://youtube.com/..., https://vimeo.com/..." />
+            <p className="text-xs text-muted-foreground">Separar múltiples URLs con comas.</p>
+            {errors.videos && <p className="text-sm text-destructive">{errors.videos.message}</p>}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancelar</Button>

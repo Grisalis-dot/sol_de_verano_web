@@ -110,6 +110,26 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
               Añadir al carrito
             </Button>
           </div>
+          
+          {product.videos && product.videos.length > 0 && (
+            <div className="mt-8">
+              <h3 className="text-2xl font-headline font-bold mb-4">Videos</h3>
+              <div className="grid grid-cols-1 gap-4">
+                {product.videos.map((videoUrl, index) => (
+                  <div key={index} className="aspect-w-16 aspect-h-9">
+                    <iframe
+                      src={videoUrl.replace("watch?v=", "embed/")}
+                      title={`Video del producto ${index + 1}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full rounded-lg"
+                    ></iframe>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
         </div>
       </div>
     </div>
