@@ -27,7 +27,7 @@ export default function Home() {
   const { data: featuredProducts, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
   const { data: settings, isLoading: isLoadingSettings } = useDoc<HomePageSettings>(settingsDocRef);
   
-  const heroImageUrl = settings?.heroImageUrl || 'https://luxuryatlantistour.com/wp-content/uploads/2023/10/Palomino-guajira-colombia.jpg';
+  const heroImageUrl = settings?.heroImageUrl || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzLsIA7N1QaAI8EgF7xTVPlDZKmjdxokRaCQ&s';
 
 
   return (
