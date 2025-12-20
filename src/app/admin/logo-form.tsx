@@ -79,7 +79,9 @@ export default function LogoForm() {
 
 
   const onSubmit = async (data: LogoFormData) => {
-    if (!firestore || !storage || !settingsDocRef || !data.logoFile) {
+    if (!firestore || !storage || !settingsDocRef) return;
+    
+    if (!data.logoFile) {
         toast({
             variant: 'destructive',
             title: 'Error',
@@ -110,7 +112,7 @@ export default function LogoForm() {
         reset(); 
     } catch (error) {
         console.error("Error updating logo:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' });
     } finally {
         setIsSubmitting(false);
     }

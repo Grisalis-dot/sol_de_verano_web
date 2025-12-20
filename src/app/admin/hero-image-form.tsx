@@ -78,7 +78,9 @@ export default function HeroImageForm() {
 
 
   const onSubmit = async (data: HeroImageFormData) => {
-    if (!firestore || !storage || !settingsDocRef || !data.heroImageFile) {
+    if (!firestore || !storage || !settingsDocRef) return;
+    
+    if (!data.heroImageFile) {
         toast({
             variant: 'destructive',
             title: 'Error',
@@ -109,7 +111,7 @@ export default function HeroImageForm() {
         reset();
     } catch (error) {
         console.error("Error updating hero image:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' });
     } finally {
         setIsSubmitting(false);
     }

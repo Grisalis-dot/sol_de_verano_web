@@ -87,26 +87,25 @@ service cloud.firestore {
   }
 }
 
+// Rules for Firebase Storage
 service firebase.storage {
   match /b/{bucket}/o {
+  
     // Helper function to check if the user is the designated administrator.
     function isAdmin() {
       return request.auth != null && request.auth.token.email == 'soldeverano@gmail.com';
     }
 
-    // Allow read access to everyone for all files.
-    // This allows product images/videos to be publicly visible.
+    // Public read access for all files is a common pattern for product images
+    // but can be restricted if needed.
     match /{allPaths=**} {
       allow read: if true;
     }
     
-    // Allow write access (uploads, updates, deletes) only to the administrator.
-    // This secures the /products, /hero, and any other folders.
-    match /products/{allPaths=**} {
-        allow write: if isAdmin();
-    }
-    match /hero/{allPaths=**} {
-        allow write: if isAdmin();
-    }
+    // Allow admins to write to any folder (hero, logo, products, etc.)
+    // This rule is broad for simplicity. For stricter security, you could
+    // create specific rules for each folder.
+    // Example: match /hero/{imageName} { allow write: if isAdmin(); }
+    allow write: if isAdmin();
   }
 }
