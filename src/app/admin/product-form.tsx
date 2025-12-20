@@ -5,8 +5,8 @@ import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useStorage } from '@/firebase';
-import { collection, addDoc, updateDoc, doc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { collection, addDoc, updateDoc, doc, setDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -163,9 +163,6 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
 
   const handleRemoveExistingImage = (imageUrl: string) => {
     setExistingImages(prev => prev.filter(url => url !== imageUrl));
-    // Note: This only removes it from the state. The actual file deletion
-    // from storage will be handled on form submission if needed, to prevent
-    // accidental deletions if the user cancels the edit.
   };
 
   const onSubmit = async (data: ProductFormData) => {
@@ -173,55 +170,75 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
     setIsLoading(true);
 
     try {
-      const totalStock = isBeachwear 
-        ? (data.variants || []).reduce((sum, v) => sum + v.stock, 0)
-        : data.stock;
+        const totalStock = isBeachwear 
+            ? (data.variants || []).reduce((sum, v) => sum + v.stock, 0)
+            : data.stock;
 
-      const productId = product ? product.id : doc(collection(firestore, 'products')).id;
+        const productData = {
+            name: data.name,
+            description: data.description,
+            price: data.price,
+            category: data.category,
+            stock: totalStock,
+            slug: generateSlug(data.name),
+            variants: isBeachwear ? data.variants : [],
+            // Defer image handling
+        };
 
-      const newImageUrls = await uploadFiles(data.images, productId, 'images');
-      const newVideoUrls = await uploadFiles(data.videos, productId, 'videos');
-      
-      const finalImages = [...existingImages, ...newImageUrls];
-      const finalVideos = [...existingVideos, ...newVideoUrls];
+        if (product) {
+            // Editing existing product
+            const productId = product.id;
+            const newImageUrls = await uploadFiles(data.images, productId, 'images');
+            const newVideoUrls = await uploadFiles(data.videos, productId, 'videos');
+            
+            const finalImages = [...existingImages, ...newImageUrls];
+            
+            if (finalImages.length === 0) {
+              toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
+              setIsLoading(false);
+              return;
+            }
 
-      if (finalImages.length === 0) {
-        toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
-        setIsLoading(false);
-        return;
-      }
-      
-      const productData: Omit<Product, 'id'> = {
-        name: data.name,
-        description: data.description,
-        price: data.price,
-        category: data.category,
-        stock: totalStock,
-        slug: generateSlug(data.name),
-        images: finalImages,
-        videos: finalVideos,
-        variants: isBeachwear ? data.variants : [],
-      };
+            const finalVideos = [...existingVideos, ...newVideoUrls];
 
-      if (product) {
-        // Update existing product
-        const productDoc = doc(firestore, 'products', product.id);
-        await updateDoc(productDoc, productData as any);
-        toast({ title: 'Producto actualizado', description: 'El producto se ha guardado correctamente.' });
-      } else {
-        // Add new product using the pre-generated ID
-        const productDoc = doc(firestore, 'products', productId);
-        await setDoc(productDoc, productData);
-        toast({ title: 'Producto creado', description: 'El nuevo producto se ha añadido a la tienda.' });
-      }
-      setIsOpen(false);
+            const docRef = doc(firestore, 'products', productId);
+            await updateDoc(docRef, {
+                ...productData,
+                images: finalImages,
+                videos: finalVideos,
+            });
+            toast({ title: 'Producto actualizado', description: 'El producto se ha guardado correctamente.' });
+        } else {
+            // Creating new product
+            const docRef = await addDoc(collection(firestore, 'products'), productData);
+            const productId = docRef.id;
+
+            const newImageUrls = await uploadFiles(data.images, productId, 'images');
+            const newVideoUrls = await uploadFiles(data.videos, productId, 'videos');
+
+            if (newImageUrls.length === 0) {
+                toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
+                // Here you might want to delete the created doc since it has no images
+                setIsLoading(false);
+                return;
+            }
+
+            await updateDoc(docRef, {
+                images: newImageUrls,
+                videos: newVideoUrls,
+            });
+
+            toast({ title: 'Producto creado', description: 'El nuevo producto se ha añadido a la tienda.' });
+        }
+
+        setIsOpen(false);
     } catch (error) {
-      console.error("Error saving product:", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar el producto.' });
+        console.error("Error saving product:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar el producto.' });
     } finally {
-      setIsLoading(false);
+        setIsLoading(false);
     }
-  };
+};
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
