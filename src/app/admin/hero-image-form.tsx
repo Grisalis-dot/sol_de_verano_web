@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -19,7 +19,7 @@ import Image from 'next/image';
 const formSchema = z.object({
   heroImageFile: z
     .custom<FileList>()
-    .transform((file) => file[0])
+    .transform((file) => (file && file.length > 0 ? file[0] : null))
     .nullable(),
 });
 
@@ -55,16 +55,14 @@ export default function HeroImageForm() {
 
   const heroImageFile = watch('heroImageFile');
 
-  // Set current and preview image from fetched settings
-  useState(() => {
+  useEffect(() => {
     if (settings?.heroImageUrl) {
       setCurrentHeroImage(settings.heroImageUrl);
       setPreviewImage(settings.heroImageUrl);
     }
-  });
+  }, [settings]);
 
-  // Create a preview of the selected file
-  useState(() => {
+  useEffect(() => {
     if (heroImageFile) {
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -78,7 +76,7 @@ export default function HeroImageForm() {
 
 
   const onSubmit = async (data: HeroImageFormData) => {
-    if (!firestore || !storage) return;
+    if (!firestore || !storage || !settingsDocRef) return;
     if (!data.heroImageFile) {
       toast({
         variant: 'destructive',
@@ -91,19 +89,16 @@ export default function HeroImageForm() {
     setIsLoading(true);
     try {
       const file = data.heroImageFile;
-      // 1. Upload image to Firebase Storage
       const storageRef = ref(storage, `hero/${file.name}`);
       const uploadResult = await uploadBytes(storageRef, file);
       
-      // 2. Get the download URL
       const downloadURL = await getDownloadURL(uploadResult.ref);
 
-      // 3. Save the URL to Firestore
       await setDoc(settingsDocRef, { heroImageUrl: downloadURL }, { merge: true });
 
       setCurrentHeroImage(downloadURL);
       toast({ title: 'Imagen principal actualizada', description: 'La nueva imagen se mostrará en la página de inicio.' });
-      reset(); // Clear the form
+      reset(); 
     } catch (error) {
       console.error("Error updating hero image:", error);
       toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar la imagen.' });

@@ -20,7 +20,7 @@ import type { HomePageSettings } from '@/lib/types';
 const formSchema = z.object({
   logoFile: z
     .custom<FileList>()
-    .transform((file) => file[0])
+    .transform((file) => (file && file.length > 0 ? file[0] : null))
     .nullable(),
 });
 
