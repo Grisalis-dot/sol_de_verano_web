@@ -20,14 +20,12 @@
  *   `/users/{userId}` tree requires the authenticated user's UID to match the
  *   `{userId}` in the path.
  * - Product Management: Products are publicly readable by anyone. Write operations
- *   (create, update, delete) are currently disabled and require an administrative
- *   or ownership role to be implemented in the data schema.
+ *   (create, update, delete) are restricted to a designated administrator.
  *
  * Denormalization for Authorization:
  * The data structure is designed to avoid slow and costly `get()` calls in rules.
  * By nesting user data under `/users/{userId}`, we can authorize access based on
- * the document path alone. Additionally, documents like `ShippingAddress` and `Order`
- * contain a `userId` field to ensure relational integrity at the time of creation.
+ * the document path alone.
  *
  * Structural Segregation:
  * The ruleset maintains a clean separation between public data (`/products`) and
@@ -35,9 +33,11 @@
  * rules for list operations and prevents accidental data exposure.
  */
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Helper function to check if the user is the designated administrator.
     function isAdmin() {
       return request.auth.token.email == 'soldeverano@gmail.com';
     }
@@ -47,103 +47,66 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
-    // Ensures that an update or delete operation targets an existing document.
-    function isExistingDoc() {
-      return getSelf() != null;
-    }
-    
-    function getSelf() {
-        return get(/databases/$(database)/documents/$(request.path.split('/')[6])/$(request.path.split('/')[7]));
-    }
-
-    // Combines ownership and existence checks for state-changing operations.
-    function isOwnerOfExistingDoc(userId) {
-      return isOwner(userId) && isExistingDoc();
-    }
-    
     /**
      * @description Publicly readable product catalog.
      * @path        /products/{productId}
-     * @allow       Any user (signed in or not) can read product details.
-     * @deny        (write) Any user attempting to create, update, or delete a product.
-     * @principle   Public Read with Owner-Only Writes. Writes are currently disabled pending an ownership/admin field in the schema.
+     * @allow       (read) Any user (signed in or not) can read product details.
+     * @allow       (write) Only the designated administrator can manage products.
+     * @principle   Public Read with Admin-Only Writes.
      */
     match /products/{productId} {
       allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow write: if isAdmin();
     }
 
     /**
      * @description A user's own profile document.
      * @path        /users/{userId}
-     * @allow       (create) A new user creating their own profile document.
-     * @allow       (update) An authenticated user updating their own profile.
+     * @allow       (read) An authenticated user reading their own profile.
+     * @allow       (create, update) An authenticated user creating/updating their own profile.
      * @deny        (list) Any user attempting to list all user profiles.
      * @deny        (get) A user trying to read another user's profile.
-     * @principle   Restricts access to a user's own data tree and prevents user enumeration.
+     * @principle   Restricts access to a user's own data and prevents user enumeration.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isOwnerOfExistingDoc(userId);
-      allow delete: if false;
+      allow get, create, update: if isOwner(userId);
+      allow list, delete: if false; // Deleting users should be handled via Firebase Console.
     }
     
-    /**
-     * @description A user's private shipping addresses.
-     * @path        /users/{userId}/shipping_addresses/{shippingAddressId}
-     * @allow       (create) A user adding a new shipping address for themselves.
-     * @allow       (get) A user reading one of their own shipping addresses.
-     * @deny        (update) A user trying to modify another user's shipping address.
-     * @principle   Enforces strict document ownership within a user's private data tree.
-     */
-    match /users/{userId}/shipping_addresses/{shippingAddressId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isOwnerOfExistingDoc(userId);
-      allow delete: if isOwnerOfExistingDoc(userId);
-    }
-    
-    /**
-     * @description A user's private order history.
-     * @path        /users/{userId}/orders/{orderId}
-     * @allow       (create) A user creating a new order for themselves.
-     * @allow       (list) A user listing their own past orders.
-     * @deny        (get) A user trying to view another user's order details.
-     * @principle   Enforces strict document ownership within a user's private data tree.
-     */
-    match /users/{userId}/orders/{orderId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isOwnerOfExistingDoc(userId);
-      allow delete: if isOwnerOfExistingDoc(userId);
-    }
-    
-    /**
-     * @description Line items belonging to a specific user order.
-     * @path        /users/{userId}/orders/{orderId}/orderLineItems/{orderLineItemId}
-     * @allow       (get) A user reading the line items for one of their own orders.
-     * @deny        (list) A user from another account trying to list line items.
-     * @principle   Inherits ownership from the parent user document, securing nested data.
-     */
-    match /users/{userId}/orders/{orderId}/orderLineItems/{orderLineItemId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isOwnerOfExistingDoc(userId);
-      allow delete: if isOwnerOfExistingDoc(userId);
-    }
-
     /**
      * @description Application-wide settings.
      * @path        /settings/{settingId}
-     * @allow       (get) Publicly readable.
+     * @allow       (read) Publicly readable.
      * @allow       (write) Admin-only write access.
      * @principle   Centralized configuration with role-based write access.
      */
     match /settings/{settingId} {
       allow get, list: if true;
       allow write: if isAdmin();
+    }
+  }
+}
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper function to check if the user is the designated administrator.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'soldeverano@gmail.com';
+    }
+
+    // Allow read access to everyone for all files.
+    // This allows product images/videos to be publicly visible.
+    match /{allPaths=**} {
+      allow read: if true;
+    }
+    
+    // Allow write access (uploads, updates, deletes) only to the administrator.
+    // This secures the /products, /hero, and any other folders.
+    match /products/{allPaths=**} {
+        allow write: if isAdmin();
+    }
+    match /hero/{allPaths=**} {
+        allow write: if isAdmin();
     }
   }
 }
