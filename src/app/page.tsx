@@ -27,10 +27,10 @@ export default function Home() {
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative container h-full flex flex-col justify-center items-start space-y-6">
           <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl font-bold drop-shadow-lg">
-            Tradición que Vistes
+            Vive el verano todos los días
           </h1>
           <p className="text-lg md:text-xl max-w-2xl drop-shadow-md">
-            Descubre la autenticidad en cada hilo. Romas, sombreros y accesorios hechos con el alma de nuestros artesanos.
+            Tienda de moda playera y accesorios artesanales.
           </p>
           <div>
             <Button size="lg" asChild>

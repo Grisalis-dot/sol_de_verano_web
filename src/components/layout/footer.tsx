@@ -7,8 +7,8 @@ export default function Footer() {
       <div className="container py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
-            <h3 className="font-headline text-xl font-bold text-primary mb-4">Raíces Artesanales</h3>
-            <p className="text-sm text-muted-foreground">Tradición que vistes, cultura que sientes.</p>
+            <h3 className="font-headline text-xl font-bold text-primary mb-4">Sol de Verano</h3>
+            <p className="text-sm text-muted-foreground">Vive el verano todos los días.</p>
           </div>
           <div>
             <h4 className="font-semibold mb-4">Tienda</h4>
@@ -36,7 +36,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Raíces Artesanales. Todos los derechos reservados.</p>
+          <p>&copy; {new Date().getFullYear()} Sol de Verano. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>

@@ -33,7 +33,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="left">
               <nav className="flex flex-col space-y-4 mt-8">
-                 <Link href="/" className="font-headline text-2xl font-bold text-primary mb-4">Raíces Artesanales</Link>
+                 <Link href="/" className="font-headline text-2xl font-bold text-primary mb-4">Sol de Verano</Link>
                 {categories.map((category) => (
                   <Link
                     key={category.id}
@@ -49,7 +49,7 @@ export default function Header() {
         </div>
 
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <span className="font-headline text-2xl font-bold text-primary">Raíces Artesanales</span>
+          <span className="font-headline text-2xl font-bold text-primary">Sol de Verano</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
           {categories.map((category) => (

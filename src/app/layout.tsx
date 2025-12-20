@@ -6,8 +6,8 @@ import Footer from '@/components/layout/footer';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Raíces Artesanales',
-  description: 'Venta de romas, sombreros y accesorios tradicionales.',
+  title: 'Sol de Verano | Palomino',
+  description: 'Tienda de moda playera y accesorios artesanales.',
 };
 
 export default function RootLayout({
