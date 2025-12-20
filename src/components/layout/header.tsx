@@ -35,6 +35,8 @@ export default function Header() {
 
   const { data: logoSettings, isLoading: isLoadingLogo } = useDoc<HomePageSettings>(logoSettingsRef);
 
+  const logoUrl = logoSettings?.logoUrl || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7xQo2niKOX_WzYmq4ofBGz3f9oGYVQYOCRA&s';
+
   const handleLogout = () => {
     logout();
   };
@@ -68,8 +70,8 @@ export default function Header() {
 
         <Link href="/" className="mr-6 flex items-center space-x-2">
           {isLoadingLogo ? <Skeleton className="h-10 w-10" /> : (
-            logoSettings?.logoUrl ? (
-              <Image src={logoSettings.logoUrl} alt="Sol de Verano Logo" width={40} height={40} />
+            logoUrl ? (
+              <Image src={logoUrl} alt="Sol de Verano Logo" width={40} height={40} />
             ) : null
           )}
           <span className="hidden sm:inline font-headline text-2xl font-bold text-primary">Sol de Verano</span>

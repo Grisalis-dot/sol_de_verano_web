@@ -27,7 +27,7 @@ export default function Home() {
   const { data: featuredProducts, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
   const { data: settings, isLoading: isLoadingSettings } = useDoc<HomePageSettings>(settingsDocRef);
   
-  const heroImageUrl = settings?.heroImageUrl || 'https://images.unsplash.com/photo-1619623523528-6a5d1141975c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxQYWxvbWlubyUyMGJlYWNofGVufDB8fHx8MTc2NzAwMjkxN3ww&ixlib=rb-4.1.0&q=80&w=1080';
+  const heroImageUrl = settings?.heroImageUrl || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSunoujWV134g2Q__9ubNgkbsyXMOTdzwuv5A&s';
 
 
   return (
