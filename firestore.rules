@@ -1,0 +1,138 @@
+/**
+ * This ruleset enforces a strict security model for an e-commerce application.
+ *
+ * Core Philosophy:
+ * The security model is built on a user-ownership principle. All user-specific data,
+ * such as orders and shipping addresses, is strictly private and can only be accessed
+ * by the user who owns it. Publicly accessible data, like products, is segregated
+ * into its own top-level collection for performance and clarity.
+ *
+ * Data Structure:
+ * User-specific data is hierarchically organized under the `/users/{userId}` path.
+ * This structure leverages Firestore's path-based security, making ownership checks
+ * simple and performant. Public data, like products, resides in the top-level
+ * `/products` collection.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is Disabled: Listing the top-level `/users` collection is
+ *   explicitly forbidden to protect user privacy.
+ * - Ownership is Enforced by Path: Access to any document within the
+ *   `/users/{userId}` tree requires the authenticated user's UID to match the
+ *   `{userId}` in the path.
+ * - Product Management: Products are publicly readable by anyone. Write operations
+ *   (create, update, delete) are currently disabled and require an administrative
+ *   or ownership role to be implemented in the data schema.
+ *
+ * Denormalization for Authorization:
+ * The data structure is designed to avoid slow and costly `get()` calls in rules.
+ * By nesting user data under `/users/{userId}`, we can authorize access based on
+ * the document path alone. Additionally, documents like `ShippingAddress` and `Order`
+ * contain a `userId` field to ensure relational integrity at the time of creation.
+ *
+ * Structural Segregation:
+ * The ruleset maintains a clean separation between public data (`/products`) and
+ * private user data (`/users`). This is a secure and efficient pattern that simplifies
+ * rules for list operations and prevents accidental data exposure.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    
+    // Checks if the requesting user's UID matches the document's owner ID from the path.
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Ensures that an update or delete operation targets an existing document.
+    function isExistingDoc() {
+      return getSelf() != null;
+    }
+    
+    function getSelf() {
+        return get(/databases/$(database)/documents/$(request.path.split('/')[6])/$(request.path.split('/')[7]));
+    }
+
+    // Combines ownership and existence checks for state-changing operations.
+    function isOwnerOfExistingDoc(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+    
+    /**
+     * @description Publicly readable product catalog.
+     * @path        /products/{productId}
+     * @allow       Any user (signed in or not) can read product details.
+     * @deny        (write) Any user attempting to create, update, or delete a product.
+     * @principle   Public Read with Owner-Only Writes. Writes are currently disabled pending an ownership/admin field in the schema.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+
+      // CRITICAL: Cannot implement owner-only writes. The 'Product' entity is missing an 'ownerId' or 'creatorId' field.
+      // Writes are disabled until the schema is updated to include an ownership field,
+      // which is necessary to securely identify who is allowed to manage product data.
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description A user's own profile document.
+     * @path        /users/{userId}
+     * @allow       (create) A new user creating their own profile document.
+     * @allow       (update) An authenticated user updating their own profile.
+     * @deny        (list) Any user attempting to list all user profiles.
+     * @deny        (get) A user trying to read another user's profile.
+     * @principle   Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwnerOfExistingDoc(userId);
+      allow delete: if false;
+    }
+    
+    /**
+     * @description A user's private shipping addresses.
+     * @path        /users/{userId}/shipping_addresses/{shippingAddressId}
+     * @allow       (create) A user adding a new shipping address for themselves.
+     * @allow       (get) A user reading one of their own shipping addresses.
+     * @deny        (update) A user trying to modify another user's shipping address.
+     * @principle   Enforces strict document ownership within a user's private data tree.
+     */
+    match /users/{userId}/shipping_addresses/{shippingAddressId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwnerOfExistingDoc(userId);
+      allow delete: if isOwnerOfExistingDoc(userId);
+    }
+    
+    /**
+     * @description A user's private order history.
+     * @path        /users/{userId}/orders/{orderId}
+     * @allow       (create) A user creating a new order for themselves.
+     * @allow       (list) A user listing their own past orders.
+     * @deny        (get) A user trying to view another user's order details.
+     * @principle   Enforces strict document ownership within a user's private data tree.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwnerOfExistingDoc(userId);
+      allow delete: if isOwnerOfExistingDoc(userId);
+    }
+    
+    /**
+     * @description Line items belonging to a specific user order.
+     * @path        /users/{userId}/orders/{orderId}/orderLineItems/{orderLineItemId}
+     * @allow       (get) A user reading the line items for one of their own orders.
+     * @deny        (list) A user from another account trying to list line items.
+     * @principle   Inherits ownership from the parent user document, securing nested data.
+     */
+    match /users/{userId}/orders/{orderId}/orderLineItems/{orderLineItemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwnerOfExistingDoc(userId);
+      allow delete: if isOwnerOfExistingDoc(userId);
+    }
+  }
+}

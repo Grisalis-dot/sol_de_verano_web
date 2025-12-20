@@ -1,0 +1,334 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a registered user in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "shippingAddresses": {
+          "type": "array",
+          "description": "References to ShippingAddress. (Relationship: User 1:N ShippingAddress)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "orderIds": {
+          "type": "array",
+          "description": "References to Orders. (Relationship: User 1:N Order)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product available in the store.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "Number of units currently in stock."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the product."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "imageUrl",
+        "stockQuantity",
+        "category"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a customer order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the order (e.g., pending, paid, shipped, delivered)."
+        },
+        "shippingAddressId": {
+          "type": "string",
+          "description": "Reference to ShippingAddress. (Relationship: Order 1:1 ShippingAddress)"
+        },
+        "orderLineItemIds": {
+          "type": "array",
+          "description": "References to OrderLineItems. (Relationship: Order 1:N OrderLineItem)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "status",
+        "shippingAddressId"
+      ]
+    },
+    "ShippingAddress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShippingAddress",
+      "type": "object",
+      "description": "Represents a shipping address associated with a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the shipping address."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ShippingAddress)"
+        },
+        "addressLine1": {
+          "type": "string",
+          "description": "First line of the address."
+        },
+        "addressLine2": {
+          "type": "string",
+          "description": "Second line of the address (optional)."
+        },
+        "city": {
+          "type": "string",
+          "description": "City of the address."
+        },
+        "state": {
+          "type": "string",
+          "description": "State of the address."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "Postal code of the address."
+        },
+        "country": {
+          "type": "string",
+          "description": "Country of the address."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "addressLine1",
+        "city",
+        "state",
+        "postalCode",
+        "country"
+      ]
+    },
+    "OrderLineItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderLineItem",
+      "type": "object",
+      "description": "Represents a line item within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order line item."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderLineItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N OrderLineItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the product in the line item."
+        },
+        "pricePerUnit": {
+          "type": "number",
+          "description": "Price of the product per unit at the time of the order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "pricePerUnit"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information. Accessible to all users for reading.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "Unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user.  This matches the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shipping_addresses/{shippingAddressId}",
+        "definition": {
+          "entityName": "ShippingAddress",
+          "schema": {
+            "$ref": "#/backend/entities/ShippingAddress"
+          },
+          "description": "Stores shipping addresses for a user. Only the user can read/write their own shipping addresses.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "shippingAddressId",
+              "description": "Unique identifier for the shipping address."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for a user. Only the user can read/write their own orders.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/orderLineItems/{orderLineItemId}",
+        "definition": {
+          "entityName": "OrderLineItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderLineItem"
+          },
+          "description": "Stores order line items for a specific order. Only accessible to the user who owns the order.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            },
+            {
+              "name": "orderLineItemId",
+              "description": "Unique identifier for the order line item."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support a secure and scalable e-commerce platform for Raíces Artesanales. It prioritizes authorization independence and simplifies security rules by denormalizing authorization data. The structure leverages path-based ownership for user-specific data and membership maps for collaborative access where necessary.\n\nProducts are stored in a single `products` collection. Since product data is generally public, no complex authorization is required here.\n\nUser data, including shipping addresses and orders, is organized under the `/users/{userId}` path, ensuring clear ownership. Specifically, shipping addresses are stored as a subcollection, `/users/{userId}/shipping_addresses/{shippingAddressId}` and orders as `/users/{userId}/orders/{orderId}`. Order line items are nested under each order as `/users/{userId}/orders/{orderId}/orderLineItems/{orderLineItemId}`. This hierarchical structure simplifies rules as it uses path-based ownership.\n\n**Authorization Independence:** User-owned data like shipping addresses and orders resides under the user's document, eliminating the need for `get()` calls to verify ownership.\n\n**QAPs:** The structure supports secure `list` operations by segregating data based on ownership and using path-based rules. Public product data in the `products` collection can be listed without complex filters.\n\nTo support listing products in categories we can add a query to the products where category == categoryId"
+  }
+}
