@@ -16,12 +16,28 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { categories } from '@/lib/data';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { HomePageSettings } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
 
 export default function Header() {
   const { cart } = useCart();
   const { user, loading, logout } = useAuth();
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const isAdmin = user?.email === 'soldeverano@gmail.com';
+
+  const firestore = useFirestore();
+  const logoSettingsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'settings', 'logo');
+  }, [firestore]);
+
+  const { data: logoSettings, isLoading: isLoadingLogo } = useDoc<HomePageSettings>(logoSettingsRef);
+
+  const handleLogout = () => {
+    logout();
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -51,7 +67,11 @@ export default function Header() {
         </div>
 
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Image src="/logo.png" alt="Sol de Verano Logo" width={40} height={40} />
+          {isLoadingLogo ? <Skeleton className="h-10 w-10" /> : (
+            logoSettings?.logoUrl ? (
+              <Image src={logoSettings.logoUrl} alt="Sol de Verano Logo" width={40} height={40} />
+            ) : null
+          )}
           <span className="hidden sm:inline font-headline text-2xl font-bold text-primary">Sol de Verano</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
@@ -99,7 +119,7 @@ export default function Header() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleLogout}>Cerrar Sesión</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (

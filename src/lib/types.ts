@@ -43,5 +43,6 @@ export type User = {
 
 export type HomePageSettings = {
   id?: string;
-  heroImageUrl: string;
+  heroImageUrl?: string;
+  logoUrl?: string;
 };
