@@ -57,6 +57,9 @@ export default function CartPage() {
               </div>
               <div className="ml-0 sm:ml-4 mt-4 sm:mt-0 flex-grow text-center sm:text-left">
                 <h2 className="font-semibold">{item.name}</h2>
+                {item.size && item.color && (
+                  <p className="text-sm text-muted-foreground">{item.color} / {item.size}</p>
+                )}
                 <p className="text-sm text-muted-foreground">{formatPrice(item.price)}</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-4 mt-4 sm:mt-0">

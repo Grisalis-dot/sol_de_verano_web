@@ -5,6 +5,13 @@ export type Category = {
   image: string;
 };
 
+export type ProductVariant = {
+  id: string;
+  color: string;
+  size: string;
+  stock: number;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -13,16 +20,20 @@ export type Product = {
   category: string;
   images: string[];
   videos?: string[];
-  stock: number;
+  stock: number; // Stock total, o stock para productos sin variantes
   slug: string;
+  variants?: ProductVariant[];
 };
 
 export type CartItem = {
-  id: string;
+  id: string; // Combination of product.id and variant.id
+  productId: string;
   name: string;
   price: number;
   image: string;
   quantity: number;
+  color?: string;
+  size?: string;
 };
 
 export type Order = {

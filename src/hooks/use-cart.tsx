@@ -1,14 +1,14 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import type { CartItem, Product } from '@/lib/types';
+import type { CartItem, Product, ProductVariant } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (product: Product, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, quantity: number, variant?: ProductVariant) => void;
+  removeFromCart: (cartItemId: string) => void;
+  updateQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
   cartTotal: number;
 }
@@ -41,33 +41,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [cart]);
 
-  const addToCart = (product: Product, quantity: number) => {
+  const addToCart = (product: Product, quantity: number, variant?: ProductVariant) => {
+    const cartItemId = variant ? `${product.id}-${variant.id}` : product.id;
+
     setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === product.id);
+      const existingItem = prevCart.find((item) => item.id === cartItemId);
       if (existingItem) {
         return prevCart.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+          item.id === cartItemId ? { ...item, quantity: item.quantity + quantity } : item
         );
       } else {
-        return [...prevCart, { id: product.id, name: product.name, price: product.price, image: product.images[0], quantity }];
+        return [...prevCart, { 
+            id: cartItemId, 
+            productId: product.id,
+            name: product.name, 
+            price: product.price, 
+            image: product.images[0], 
+            quantity,
+            size: variant?.size,
+            color: variant?.color,
+        }];
       }
     });
+
+    let description = `${quantity} x ${product.name}`;
+    if (variant) {
+        description += ` (${variant.color}, ${variant.size})`;
+    }
+
     toast({
       title: "Añadido al carrito",
-      description: `${quantity} x ${product.name}`,
+      description: description,
     });
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
+  const removeFromCart = (cartItemId: string) => {
+    setCart((prevCart) => prevCart.filter((item) => item.id !== cartItemId));
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (cartItemId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(cartItemId);
     } else {
       setCart((prevCart) =>
-        prevCart.map((item) => (item.id === productId ? { ...item, quantity } : item))
+        prevCart.map((item) => (item.id === cartItemId ? { ...item, quantity } : item))
       );
     }
   };
