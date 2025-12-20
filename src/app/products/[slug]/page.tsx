@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import type { Product, ProductVariant } from '@/lib/types';
@@ -15,7 +15,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
-export default function ProductDetailPage({ params: { slug } }: { params: { slug: string } }) {
+export default function ProductDetailPage() {
+  const params = useParams();
+  const slug = params.slug as string;
+
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
@@ -25,7 +28,7 @@ export default function ProductDetailPage({ params: { slug } }: { params: { slug
   const firestore = useFirestore();
 
   const productQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !slug) return null;
     return query(collection(firestore, 'products'), where('slug', '==', slug), limit(1));
   }, [firestore, slug]);
 
@@ -121,7 +124,7 @@ export default function ProductDetailPage({ params: { slug } }: { params: { slug
         <div>
           <div className="aspect-square relative w-full overflow-hidden rounded-lg shadow-lg mb-4">
             <Image
-              src={product.images[selectedImage]}
+              src={product.images[0]}
               alt={product.name}
               fill
               className="object-cover transition-opacity duration-300"
