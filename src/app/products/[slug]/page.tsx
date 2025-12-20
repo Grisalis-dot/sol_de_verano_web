@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
+  const { slug } = params;
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
@@ -26,8 +27,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
   const productQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'products'), where('slug', '==', params.slug), limit(1));
-  }, [firestore, params.slug]);
+    return query(collection(firestore, 'products'), where('slug', '==', slug), limit(1));
+  }, [firestore, slug]);
 
   const { data: productData, isLoading } = useCollection<Product>(productQuery);
   const product = productData?.[0];
