@@ -38,17 +38,17 @@ export default function Home() {
           />
         )}
         <div className="absolute inset-0 bg-black/50" />
-        <div className="relative container h-full flex flex-col justify-center items-start space-y-6">
+        <div className="relative container h-full flex flex-col justify-center items-start text-left space-y-4 md:space-y-6 px-4">
           <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl font-bold drop-shadow-lg">
             Vive el verano todos los días
           </h1>
-          <p className="text-lg md:text-xl max-w-2xl drop-shadow-md">
+          <p className="text-lg md:text-xl max-w-md md:max-w-2xl drop-shadow-md">
             Tienda de moda playera y accesorios artesanales.
           </p>
           <div>
             <Button size="lg" asChild>
               <Link href="/products">
-                Explorar Colección <ArrowRight className="ml-2" />
+                Explorar Colección <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
           </div>
@@ -56,10 +56,10 @@ export default function Home() {
       </section>
 
       {/* Categories Section */}
-      <section className="py-16 md:py-24 bg-card">
+      <section className="py-12 md:py-20 bg-card">
         <div className="container">
-          <h2 className="text-3xl font-headline font-bold text-center mb-12">Nuestras Categorías</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <h2 className="text-3xl md:text-4xl font-headline font-bold text-center mb-8 md:mb-12">Nuestras Categorías</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
             {categories.map((category) => (
               <Link key={category.id} href={`/products?category=${category.slug}`} className="group block">
                 <div className="overflow-hidden rounded-lg shadow-lg group-hover:shadow-2xl transition-shadow duration-300">
@@ -71,8 +71,8 @@ export default function Home() {
                     className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
                     data-ai-hint={PlaceHolderImages.find(p => p.imageUrl === category.image)?.imageHint || ''}
                   />
-                  <div className="p-6 bg-card">
-                    <h3 className="font-headline text-2xl font-semibold text-center">{category.name}</h3>
+                  <div className="p-4 md:p-6 bg-card">
+                    <h3 className="font-headline text-xl md:text-2xl font-semibold text-center">{category.name}</h3>
                   </div>
                 </div>
               </Link>
@@ -82,11 +82,11 @@ export default function Home() {
       </section>
 
       {/* Featured Products Section */}
-      <section className="py-16 md:py-24">
+      <section className="py-12 md:py-20">
         <div className="container">
-          <h2 className="text-3xl font-headline font-bold text-center mb-12">Productos Destacados</h2>
+          <h2 className="text-3xl md:text-4xl font-headline font-bold text-center mb-8 md:mb-12">Productos Destacados</h2>
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="space-y-2">
                   <Skeleton className="h-64" />
@@ -96,7 +96,7 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
               {featuredProducts?.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -34,9 +34,9 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="container py-24 text-center">
-        <ShoppingBag className="mx-auto h-24 w-24 text-muted-foreground" />
-        <h1 className="mt-4 text-3xl font-headline font-bold">Tu carrito está vacío</h1>
+      <div className="container py-16 md:py-24 text-center">
+        <ShoppingBag className="mx-auto h-20 w-20 md:h-24 md:w-24 text-muted-foreground" />
+        <h1 className="mt-4 text-2xl md:text-3xl font-headline font-bold">Tu carrito está vacío</h1>
         <p className="mt-2 text-muted-foreground">Parece que aún no has añadido nada. ¡Explora nuestros productos!</p>
         <Button asChild className="mt-6">
           <Link href="/products">Ir a la tienda</Link>
@@ -46,20 +46,20 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container py-12">
-      <h1 className="text-4xl font-headline font-bold mb-8">Tu Carrito</h1>
+    <div className="container py-8 md:py-12">
+      <h1 className="text-3xl md:text-4xl font-headline font-bold mb-8">Tu Carrito</h1>
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-4">
           {cart.map((item) => (
-            <Card key={item.id} className="flex items-center p-4">
-              <div className="relative w-24 h-24 rounded-md overflow-hidden">
+            <Card key={item.id} className="flex flex-col sm:flex-row items-center p-4">
+              <div className="relative w-24 h-24 sm:w-20 sm:h-20 rounded-md overflow-hidden flex-shrink-0">
                 <Image src={item.image} alt={item.name} fill className="object-cover" />
               </div>
-              <div className="ml-4 flex-grow">
+              <div className="ml-0 sm:ml-4 mt-4 sm:mt-0 flex-grow text-center sm:text-left">
                 <h2 className="font-semibold">{item.name}</h2>
                 <p className="text-sm text-muted-foreground">{formatPrice(item.price)}</p>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 sm:gap-4 mt-4 sm:mt-0">
                 <Input
                   type="number"
                   min="1"
@@ -77,7 +77,7 @@ export default function CartPage() {
         </div>
         
         <div className="lg:col-span-1">
-          <Card>
+          <Card className="sticky top-24">
             <CardHeader>
               <CardTitle>Resumen del Pedido</CardTitle>
             </CardHeader>

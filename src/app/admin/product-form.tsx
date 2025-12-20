@@ -27,6 +27,7 @@ import {
 import type { Product } from '@/lib/types';
 import { categories } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ProductFormProps {
   isOpen: boolean;
@@ -129,10 +130,11 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{product ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
         </DialogHeader>
+        <ScrollArea className="max-h-[80vh] pr-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
           <div className="space-y-2">
             <Label htmlFor="name">Nombre del Producto</Label>
@@ -188,11 +190,12 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             <p className="text-xs text-muted-foreground">Separar múltiples URLs con comas.</p>
             {errors.videos && <p className="text-sm text-destructive">{errors.videos.message}</p>}
           </div>
-          <DialogFooter>
+          <DialogFooter className="pt-4">
             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancelar</Button>
             <Button type="submit" disabled={isLoading}>{isLoading ? 'Guardando...' : 'Guardar Producto'}</Button>
           </DialogFooter>
         </form>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

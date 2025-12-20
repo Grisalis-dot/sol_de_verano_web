@@ -58,21 +58,21 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container py-12">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+    <div className="container py-8 md:py-12">
+      <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
+        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
             <User className="w-8 h-8 text-muted-foreground" />
         </div>
-        <div>
-            <h1 className="text-3xl font-headline font-bold">{user.name}</h1>
-            <p className="text-muted-foreground">{user.email}</p>
+        <div className="text-center sm:text-left">
+            <h1 className="text-2xl md:text-3xl font-headline font-bold">{user.name}</h1>
+            <p className="text-muted-foreground truncate">{user.email}</p>
         </div>
       </div>
-      <Tabs defaultValue="orders">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="orders"><Package className="mr-2 h-4 w-4" />Mis Pedidos</TabsTrigger>
-          <TabsTrigger value="profile"><User className="mr-2 h-4 w-4" />Mi Perfil</TabsTrigger>
-          <TabsTrigger value="addresses"><MapPin className="mr-2 h-4 w-4" />Direcciones</TabsTrigger>
+      <Tabs defaultValue="orders" className="w-full">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
+          <TabsTrigger value="orders" className="py-2 sm:py-1.5"><Package className="mr-2 h-4 w-4" />Mis Pedidos</TabsTrigger>
+          <TabsTrigger value="profile" className="py-2 sm:py-1.5"><User className="mr-2 h-4 w-4" />Mi Perfil</TabsTrigger>
+          <TabsTrigger value="addresses" className="py-2 sm:py-1.5"><MapPin className="mr-2 h-4 w-4" />Direcciones</TabsTrigger>
         </TabsList>
         <TabsContent value="orders">
           <Card>
@@ -83,13 +83,13 @@ export default function ProfilePage() {
             <CardContent className="space-y-6">
               {user.orders && user.orders.length > 0 ? user.orders.map(order => (
                 <div key={order.id} className="border p-4 rounded-lg">
-                    <div className="flex justify-between items-start mb-4">
+                    <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-4">
                         <div>
                             <p className="font-bold text-lg">Pedido #{order.id}</p>
                             <p className="text-sm text-muted-foreground">Realizado el {formatDate(order.date)}</p>
                         </div>
-                        <div className="text-right">
-                           <div className="flex items-center gap-2">
+                        <div className="text-left sm:text-right">
+                           <div className="flex items-center gap-2 justify-start sm:justify-end">
                              <span className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`}></span>
                              <p className="font-semibold">{order.status}</p>
                            </div>
@@ -97,10 +97,10 @@ export default function ProfilePage() {
                         </div>
                     </div>
                     <Separator/>
-                    <div className="mt-4 space-y-2">
+                    <div className="mt-4 space-y-4">
                         {order.items.map(item => (
                             <div key={item.id} className="flex items-center gap-4">
-                                <Image src={item.image} alt={item.name} width={64} height={64} className="rounded-md" />
+                                <Image src={item.image} alt={item.name} width={64} height={64} className="rounded-md object-cover" />
                                 <div>
                                     <p>{item.name}</p>
                                     <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
@@ -142,8 +142,8 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
                {user.addresses && user.addresses.map((address, index) => (
-                   <div key={index} className="border p-4 rounded-lg flex justify-between items-center">
-                       <p>{address}</p>
+                   <div key={index} className="border p-4 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                       <p className="flex-grow">{address}</p>
                        <Button variant="outline" size="sm">Editar</Button>
                    </div>
                ))}

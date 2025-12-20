@@ -13,6 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Icons } from '@/components/icons';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Truck, Lock } from 'lucide-react';
+import Image from 'next/image';
 
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart } = useCart();
@@ -58,13 +59,13 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container py-12">
-      <h1 className="text-4xl font-headline font-bold mb-8">Checkout</h1>
-      <div className="grid lg:grid-cols-2 gap-12">
+    <div className="container py-8 md:py-12">
+      <h1 className="text-3xl md:text-4xl font-headline font-bold mb-8">Checkout</h1>
+      <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
         <div>
-          <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
+          <Accordion type="single" collapsible defaultValue="item-1" className="w-full space-y-4">
             <AccordionItem value="item-1">
-              <AccordionTrigger className="text-2xl font-headline">1. Dirección de Envío</AccordionTrigger>
+              <AccordionTrigger className="text-xl md:text-2xl font-headline">1. Dirección de Envío</AccordionTrigger>
               <AccordionContent>
                 <form className="space-y-4 pt-4">
                   <div className="space-y-2">
@@ -75,7 +76,7 @@ export default function CheckoutPage() {
                     <Label htmlFor="address">Dirección</Label>
                     <Input id="address" placeholder="Calle, número, apartamento" />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="city">Ciudad</Label>
                       <Input id="city" placeholder="Bogotá" />
@@ -89,9 +90,9 @@ export default function CheckoutPage() {
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-2">
-              <AccordionTrigger className="text-2xl font-headline">2. Método de Envío</AccordionTrigger>
+              <AccordionTrigger className="text-xl md:text-2xl font-headline">2. Método de Envío</AccordionTrigger>
               <AccordionContent>
-                <div className="flex items-center justify-between p-4 border rounded-md">
+                <div className="flex items-center justify-between p-4 border rounded-md mt-4">
                   <div className="flex items-center gap-4">
                     <Truck className="w-6 h-6" />
                     <p>Envío Estándar</p>
@@ -101,7 +102,7 @@ export default function CheckoutPage() {
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
-              <AccordionTrigger className="text-2xl font-headline">3. Pago</AccordionTrigger>
+              <AccordionTrigger className="text-xl md:text-2xl font-headline">3. Pago</AccordionTrigger>
               <AccordionContent>
                 <RadioGroup defaultValue="card" className="space-y-4 pt-4">
                   <Label>Selecciona un método de pago:</Label>
@@ -126,7 +127,7 @@ export default function CheckoutPage() {
           </Accordion>
         </div>
 
-        <div>
+        <div className="lg:sticky lg:top-24 h-fit">
           <Card>
             <CardHeader>
               <CardTitle>Resumen del Pedido</CardTitle>
@@ -136,7 +137,7 @@ export default function CheckoutPage() {
                 {cart.map(item => (
                   <div key={item.id} className="flex justify-between items-center">
                     <div className="flex items-center gap-4">
-                      <div className="relative w-16 h-16 rounded-md overflow-hidden">
+                      <div className="relative w-16 h-16 rounded-md overflow-hidden flex-shrink-0">
                         <Image src={item.image} alt={item.name} fill className="object-cover" />
                       </div>
                       <div>
@@ -144,7 +145,7 @@ export default function CheckoutPage() {
                         <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
                       </div>
                     </div>
-                    <p>{formatPrice(item.price * item.quantity)}</p>
+                    <p className='text-right'>{formatPrice(item.price * item.quantity)}</p>
                   </div>
                 ))}
               </div>
@@ -159,7 +160,7 @@ export default function CheckoutPage() {
                   <p>{formatPrice(shippingCost)}</p>
                 </div>
                 <Separator className="my-2" />
-                <div className="flex justify-between font-bold text-xl">
+                <div className="flex justify-between font-bold text-lg md:text-xl">
                   <p>Total</p>
                   <p>{formatPrice(cartTotal + shippingCost)}</p>
                 </div>
