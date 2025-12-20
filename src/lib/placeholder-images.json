@@ -2,69 +2,75 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "Artisan weaving a hat",
-      "imageUrl": "https://images.unsplash.com/photo-1760328715276-13719b9a53a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YXJ0aXNhbiUyMHdlYXZpbmd8ZW58MHx8fHwxNzY2MjQ0MTM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "artisan weaving"
+      "description": "Sunny beach in Palomino, Colombia",
+      "imageUrl": "https://images.unsplash.com/photo-1619623523528-6a5d1141975c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxQYWxvbWlubyUyMGJlYWNofGVufDB8fHx8MTc2NzAwMjkxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Palomino beach"
     },
     {
       "id": "hat-1",
-      "description": "Classic straw fedora hat",
+      "description": "Classic straw fedora hat on a beach",
       "imageUrl": "https://images.unsplash.com/photo-1568645367936-afb92b45e3bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHJhdyUyMGhhdHxlbnwwfHx8fDE3NjYyMjg1ODZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "straw hat"
     },
     {
       "id": "hat-2",
-      "description": "Wide-brimmed sun hat",
+      "description": "Wide-brimmed sun hat on a woman",
       "imageUrl": "https://images.unsplash.com/photo-1601980265524-04468b355ac3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdW4lMjBoYXR8ZW58MHx8fHwxNzY2MjMzOTk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "sun hat"
     },
     {
       "id": "hat-3",
-      "description": "Elegant black felt hat",
-      "imageUrl": "https://images.unsplash.com/photo-1660237112028-766564f0ac05?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmZWx0JTIwaGF0fGVufDB8fHx8MTc2NjI0NDEzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "felt hat"
+      "description": "Stylish woven palm hat",
+      "imageUrl": "https://images.unsplash.com/photo-1590480963351-88544033013a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdHJhdyUyMGhhdCUyMGJlYWNofGVufDB8fHx8MTc2NzAwMzM3Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "palm hat"
     },
     {
-      "id": "poncho-1",
-      "description": "Traditional woven poncho",
-      "imageUrl": "https://images.unsplash.com/photo-1756965452489-e6ce7f2c8c52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b3ZlbiUyMHBvbmNob3xlbnwwfHx8fDE3NjYyNDQxMzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "woven poncho"
+      "id": "beachwear-1",
+      "description": "Elegant one-piece swimsuit",
+      "imageUrl": "https://images.unsplash.com/photo-1574537703812-724361020133?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzd2ltc3VpdHxlbnwwfHx8fDE3NjcwMDM0NDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "swimsuit fashion"
     },
     {
-      "id": "poncho-2",
-      "description": "Colorful striped poncho",
-      "imageUrl": "https://images.unsplash.com/photo-1736542357416-ffd70020bf10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjb2xvcmZ1bCUyMHBvbmNob3xlbnwwfHx8fDE3NjYyNDQxMzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "colorful poncho"
+      "id": "beachwear-2",
+      "description": "Colorful beach pareo",
+      "imageUrl": "https://images.unsplash.com/photo-1621330396954-936b34b5c772?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJlb3xlbnwwfHx8fDE3NjcwMDM0ODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach pareo"
+    },
+    {
+      "id": "beachwear-3",
+      "description": "Handmade leather sandals",
+      "imageUrl": "https://images.unsplash.com/photo-1603487742131-411a79933a80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxsZWF0aGVyJTIwc2FuZGFsc3xlbnwwfHx8fDE3NjcwMDM1MzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leather sandals"
     },
     {
       "id": "accessory-1",
-      "description": "Handmade leather belt",
-      "imageUrl": "https://images.unsplash.com/photo-1705493655920-20c572928501?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsZWF0aGVyJTIwYmVsdHxlbnwwfHx8fDE3NjYxNTY1OTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "leather belt"
+      "description": "Handwoven straw bag",
+      "imageUrl": "https://images.unsplash.com/photo-1605847345711-74494c97580a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHJhdyUyMGJhZ3xlbnwwfHx8fDE3NjcwMDM1NzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "straw bag"
     },
     {
       "id": "accessory-2",
-      "description": "Woven scarf",
-      "imageUrl": "https://images.unsplash.com/photo-1706960784129-82c983b6d8e5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3b3ZlbiUyMHNjYXJmfGVufDB8fHx8MTc2NjEzOTM2OXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "woven scarf"
+      "description": "Seashell anklet",
+      "imageUrl": "https://images.unsplash.com/photo-1661961863737-47ca65019e34?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzaGVsbCUyMGFua2xldHxlbnwwfHx8fDE3NjcwMDM2MDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "seashell anklet"
+    },
+    {
+      "id": "category-beachwear",
+      "description": "Assorted beachwear on display",
+      "imageUrl": "https://images.unsplash.com/photo-1556020685-ae4123f14bca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiZWFjaHdlYXJ8ZW58MHx8fHwxNzY3MDAzNjc3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beachwear"
     },
     {
       "id": "category-hats",
-      "description": "A collection of hats",
-      "imageUrl": "https://images.unsplash.com/photo-1758225502669-5347caee47ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxoYXQlMjBjb2xsZWN0aW9ufGVufDB8fHx8MTc2NjI0NDEzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "hat collection"
-    },
-    {
-      "id": "category-romas",
-      "description": "A collection of ponchos/romas",
-      "imageUrl": "https://images.unsplash.com/photo-1580250569064-b2ac463aa820?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cG9uY2hvJTIwY29sbGVjdGlvbnxlbnwwfHx8fDE3NjYyNDQxMzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "poncho collection"
+      "description": "Display of various straw hats",
+      "imageUrl": "https://images.unsplash.com/photo-1603442594396-c8908c78ccb9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHJhdyUyMGhhdHN8ZW58MHx8fHwxNzY3MDAzNzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "straw hats"
     },
     {
       "id": "category-accessories",
-      "description": "A collection of accessories",
-      "imageUrl": "https://images.unsplash.com/photo-1757361414020-ed0d9f499dbf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhY2Nlc3NvcmllcyUyMGNvbGxlY3Rpb258ZW58MHx8fHwxNzY2MjQ0MTM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "accessories collection"
+      "description": "Close-up of summer accessories",
+      "imageUrl": "https://images.unsplash.com/photo-1606187232274-8465f6313c54?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxiZWFjaCUyMGFjY2Vzc29yaWVzfGVufDB8fHx8MTc2NzAwMzc0N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach accessories"
     }
   ]
 }

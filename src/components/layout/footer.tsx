@@ -13,7 +13,7 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Tienda</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/products?category=romas" className="text-muted-foreground hover:text-primary">Romas</Link></li>
+              <li><Link href="/products?category=ropa-playa" className="text-muted-foreground hover:text-primary">Ropa de Playa</Link></li>
               <li><Link href="/products?category=sombreros" className="text-muted-foreground hover:text-primary">Sombreros</Link></li>
               <li><Link href="/products?category=accesorios" className="text-muted-foreground hover:text-primary">Accesorios</Link></li>
             </ul>

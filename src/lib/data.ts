@@ -4,7 +4,7 @@ import { PlaceHolderImages } from './placeholder-images';
 const findImage = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageUrl || '';
 
 export const categories: Category[] = [
-  { id: '1', name: 'Romas', slug: 'romas', image: findImage('category-romas') },
+  { id: '1', name: 'Ropa de Playa', slug: 'ropa-playa', image: findImage('category-beachwear') },
   { id: '2', name: 'Sombreros', slug: 'sombreros', image: findImage('category-hats') },
   { id: '3', name: 'Accesorios', slug: 'accesorios', image: findImage('category-accessories') },
 ];
@@ -12,12 +12,12 @@ export const categories: Category[] = [
 export const products: Product[] = [
   {
     id: '1',
-    name: 'Poncho Andino Tradicional',
-    slug: 'poncho-andino-tradicional',
-    description: 'Tejido a mano con lana de alpaca, este poncho ofrece calidez y un estilo atemporal. Perfecto para climas fríos, su diseño refleja la rica herencia cultural de los Andes.',
-    price: 120,
-    category: 'romas',
-    images: [findImage('poncho-1'), findImage('poncho-2')],
+    name: 'Vestido de Baño Macramé',
+    slug: 'vestido-bano-macrame',
+    description: 'Elegante vestido de baño de una pieza con detalles en macramé hechos a mano. Perfecto para un look sofisticado en la playa o la piscina.',
+    price: 95,
+    category: 'ropa-playa',
+    images: [findImage('beachwear-1'), findImage('beachwear-2')],
     stock: 15,
   },
   {
@@ -32,9 +32,9 @@ export const products: Product[] = [
   },
   {
     id: '3',
-    name: 'Cinturón de Cuero Grabado',
-    slug: 'cinturon-cuero-grabado',
-    description: 'Cinturón de cuero genuino con grabados hechos a mano. Un accesorio robusto y con carácter que complementa cualquier atuendo.',
+    name: 'Bolso de Paja Tejido',
+    slug: 'bolso-paja-tejido',
+    description: 'Bolso de paja tejido a mano, ideal para llevar tus esenciales a la playa. Su diseño espacioso y natural complementa cualquier atuendo veraniego.',
     price: 50,
     category: 'accesorios',
     images: [findImage('accessory-1')],
@@ -42,30 +42,30 @@ export const products: Product[] = [
   },
   {
     id: '4',
-    name: 'Sombrero de Fieltro Elegante',
-    slug: 'sombrero-fieltro-elegante',
-    description: 'Este sombrero de fieltro negro es el epítome de la elegancia. Su ala ancha y su forma clásica lo convierten en una pieza indispensable.',
-    price: 95,
+    name: 'Sombrero de Palma Ancha',
+    slug: 'sombrero-palma-ancha',
+    description: 'Protégete del sol con estilo. Este sombrero de palma de ala ancha es el accesorio perfecto para un día de playa.',
+    price: 75,
     category: 'sombreros',
     images: [findImage('hat-3')],
     stock: 18,
   },
   {
     id: '5',
-    name: 'Ruana de Lana a Rayas',
-    slug: 'ruana-lana-rayas',
-    description: 'Una ruana colorida y vibrante, perfecta para añadir un toque de alegría a los días grises. Tejida con lana de oveja, es suave y muy abrigadora.',
-    price: 110,
-    category: 'romas',
-    images: [findImage('poncho-2'), findImage('poncho-1')],
+    name: 'Pareo de Algodón Estampado',
+    slug: 'pareo-algodon-estampado',
+    description: 'Versátil y ligero pareo de algodón con estampados inspirados en la naturaleza. Úsalo como falda, vestido o chal sobre tu traje de baño.',
+    price: 60,
+    category: 'ropa-playa',
+    images: [findImage('beachwear-2'), findImage('beachwear-1')],
     stock: 22,
   },
   {
     id: '6',
-    name: 'Bufanda de Tejido Fino',
-    slug: 'bufanda-tejido-fino',
-    description: 'Bufanda unisex tejida con hilos de algodón de alta calidad. Su diseño versátil la hace ideal para cualquier ocasión.',
-    price: 40,
+    name: 'Tobillera de Conchas Marinas',
+    slug: 'tobillera-conchas-marinas',
+    description: 'Dale un toque bohemio a tu look con esta tobillera hecha a mano con conchas marinas naturales y cordón encerado.',
+    price: 25,
     category: 'accesorios',
     images: [findImage('accessory-2')],
     stock: 50,
@@ -82,12 +82,12 @@ export const products: Product[] = [
   },
   {
     id: '8',
-    name: 'Poncho de Gaban',
-    slug: 'poncho-de-gaban',
-    description: 'Este poncho, conocido como gabán, es una prenda tradicional de los llanos colombo-venezolanos. Ofrece protección y un estilo rústico inconfundible.',
-    price: 135,
-    category: 'romas',
-    images: [findImage('poncho-1')],
+    name: 'Sandalias de Cuero Artesanales',
+    slug: 'sandalias-cuero-artesanales',
+    description: 'Sandalias de cuero hechas a mano, cómodas y duraderas. El calzado perfecto para caminar por la playa o el pueblo.',
+    price: 70,
+    category: 'ropa-playa',
+    images: [findImage('beachwear-3')],
     stock: 10,
   },
 ];
@@ -96,20 +96,20 @@ export const mockOrders: Order[] = [
     {
         id: 'RA-001',
         date: '2023-10-15',
-        total: 135,
+        total: 110,
         status: 'Entregado',
         items: [
             { id: '2', name: 'Sombrero Aguadeño Clásico', price: 85, image: findImage('hat-1'), quantity: 1 },
-            { id: '6', name: 'Bufanda de Tejido Fino', price: 40, image: findImage('accessory-2'), quantity: 1 }
+            { id: '6', name: 'Tobillera de Conchas Marinas', price: 25, image: findImage('accessory-2'), quantity: 1 }
         ]
     },
     {
         id: 'RA-002',
         date: '2023-11-01',
-        total: 120,
+        total: 95,
         status: 'Enviado',
         items: [
-            { id: '1', name: 'Poncho Andino Tradicional', price: 120, image: findImage('poncho-1'), quantity: 1 }
+            { id: '1', name: 'Vestido de Baño Macramé', price: 95, image: findImage('beachwear-1'), quantity: 1 }
         ]
     },
 ];
@@ -118,6 +118,6 @@ export const mockUser: User = {
     id: 'user-123',
     name: 'Juan Pérez',
     email: 'juan.perez@example.com',
-    addresses: ['Calle Falsa 123, Bogotá, Colombia'],
+    addresses: ['Calle Falsa 123, Palomino, La Guajira'],
     orders: mockOrders,
 };
