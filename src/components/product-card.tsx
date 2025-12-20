@@ -17,6 +17,12 @@ export default function ProductCard({ product }: ProductCardProps) {
       minimumFractionDigits: 0,
     }).format(price);
   };
+  
+  const imageUrl = product.images && product.images.length > 0 
+    ? product.images[0]
+    : 'https://placehold.co/400x400/E9D8C8/4B3F3A?text=Sol+de+Verano';
+  
+  const imageHint = PlaceHolderImages.find(p => p.imageUrl === imageUrl)?.imageHint || product.category || 'product';
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group">
@@ -24,12 +30,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         <Link href={`/products/${product.slug}`} className="block">
           <div className="aspect-square relative w-full overflow-hidden">
             <Image
-              src={product.images[0]}
+              src={imageUrl}
               alt={product.name}
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              data-ai-hint={PlaceHolderImages.find(p => p.imageUrl === product.images[0])?.imageHint || ''}
+              data-ai-hint={imageHint}
             />
           </div>
         </Link>
