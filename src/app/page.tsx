@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button';
 import { categories } from '@/lib/data';
 import ProductCard from '@/components/product-card';
 import { ArrowRight } from 'lucide-react';
-import { useCollection, useFirestore, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, query, limit, doc } from 'firebase/firestore';
-import type { Product, HomePageSettings } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, limit } from 'firebase/firestore';
+import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
@@ -18,24 +18,17 @@ export default function Home() {
     if (!firestore) return null;
     return query(collection(firestore, 'products'), limit(4));
   }, [firestore]);
-  
-  const settingsDocRef = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return doc(firestore, 'settings', 'homepage');
-  }, [firestore]);
 
   const { data: featuredProducts, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
-  const { data: settings, isLoading: isLoadingSettings } = useDoc<HomePageSettings>(settingsDocRef);
   
-  const heroImageUrl = settings?.heroImageUrl || "https://images.unsplash.com/photo-1619623523528-6a5d1141975c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxQYWxvbWlubyUyMGJlYWNofGVufDB8fHx8MTc2NzAwMjkxN3ww&ixlib=rb-4.1.0&q=80&w=1080";
+  // Use the local image from the public folder
+  const heroImageUrl = '/fondo.jpg';
 
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
       <section className="relative w-full h-[60vh] md:h-[80vh] text-white">
-        {isLoadingSettings ? (
-          <Skeleton className="w-full h-full" />
-        ) : (
+        {heroImageUrl ? (
           <Image
             src={heroImageUrl}
             alt="Fondo de playa de Palomino"
@@ -44,6 +37,8 @@ export default function Home() {
             className="object-cover"
             priority
           />
+        ) : (
+           <Skeleton className="w-full h-full" />
         )}
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative container h-full flex flex-col justify-center items-start text-left space-y-4 md:space-y-6 px-4">
