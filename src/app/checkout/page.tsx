@@ -46,9 +46,9 @@ export default function CheckoutPage() {
       style: 'currency',
       currency: 'COP',
       minimumFractionDigits: 0,
-    }).format(price * 4000); // Mock conversion rate
+    }).format(price);
   };
-  const shippingCost = 15000 / 4000; // Mock shipping cost in USD
+  const shippingCost = 15000;
 
   if (loading || !user || cart.length === 0) {
     return (
@@ -95,7 +95,7 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-between p-4 border rounded-md mt-4">
                   <div className="flex items-center gap-4">
                     <Truck className="w-6 h-6" />
-                    <p>Envío Estándar</p>
+                    <p>Envío Estándar (Toda Colombia)</p>
                   </div>
                   <p className="font-semibold">{formatPrice(shippingCost)}</p>
                 </div>

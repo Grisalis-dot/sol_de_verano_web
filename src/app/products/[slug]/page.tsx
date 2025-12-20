@@ -46,7 +46,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
       style: 'currency',
       currency: 'COP',
       minimumFractionDigits: 0,
-    }).format(price * 4000); // Mock conversion rate
+    }).format(price);
   };
 
   return (

@@ -36,7 +36,7 @@ export default function ProfilePage() {
       style: 'currency',
       currency: 'COP',
       minimumFractionDigits: 0,
-    }).format(price * 4000);
+    }).format(price);
   };
   
   const formatDate = (dateString: string) => {

@@ -148,8 +148,8 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="price">Precio (USD)</Label>
-              <Input id="price" type="number" step="0.01" {...register('price')} />
+              <Label htmlFor="price">Precio (COP)</Label>
+              <Input id="price" type="number" step="1" {...register('price')} />
               {errors.price && <p className="text-sm text-destructive">{errors.price.message}</p>}
             </div>
             <div className="space-y-2">

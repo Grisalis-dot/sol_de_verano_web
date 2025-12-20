@@ -74,7 +74,7 @@ export default function AdminPage() {
       style: 'currency',
       currency: 'COP',
       minimumFractionDigits: 0,
-    }).format(price * 4000);
+    }).format(price);
   };
   
   if (authLoading || !isAdmin) {
