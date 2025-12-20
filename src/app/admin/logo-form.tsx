@@ -64,7 +64,7 @@ export default function LogoForm() {
   }, [settings]);
 
   useEffect(() => {
-    if (logoFile) {
+    if (logoFile && logoFile instanceof File) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);

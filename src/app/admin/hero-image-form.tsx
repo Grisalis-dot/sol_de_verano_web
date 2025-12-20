@@ -63,7 +63,7 @@ export default function HeroImageForm() {
   }, [settings]);
 
   useEffect(() => {
-    if (heroImageFile) {
+    if (heroImageFile && heroImageFile instanceof File) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);
