@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingBag, User as UserIcon, Menu } from 'lucide-react';
+import { ShoppingBag, User as UserIcon, Menu, Shield } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
@@ -90,6 +90,10 @@ export default function Header() {
                   <DropdownMenuItem asChild>
                     <Link href="/profile">Mi Perfil</Link>
                   </DropdownMenuItem>
+                   <DropdownMenuItem asChild>
+                    <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Administración</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout}>Cerrar Sesión</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
