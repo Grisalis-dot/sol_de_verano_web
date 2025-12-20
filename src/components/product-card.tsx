@@ -23,11 +23,13 @@ export default function ProductCard({ product }: ProductCardProps) {
     : 'https://placehold.co/400x400/E9D8C8/4B3F3A?text=Sol+de+Verano';
   
   const imageHint = PlaceHolderImages.find(p => p.imageUrl === imageUrl)?.imageHint || product.category || 'product';
+  
+  const productSlug = product.slug || product.name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group">
       <CardHeader className="p-0">
-        <Link href={`/products/${product.slug}`} className="block">
+        <Link href={`/products/${productSlug}`} className="block">
           <div className="aspect-square relative w-full overflow-hidden">
             <Image
               src={imageUrl}
@@ -43,7 +45,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="flex flex-col flex-grow p-4">
         <CardContent className="p-0 flex-grow">
           <CardTitle className="text-lg font-headline leading-tight mb-2">
-            <Link href={`/products/${product.slug}`} className="hover:text-primary transition-colors">
+            <Link href={`/products/${productSlug}`} className="hover:text-primary transition-colors">
               {product.name}
             </Link>
           </CardTitle>
@@ -51,7 +53,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <CardFooter className="p-0 pt-2 flex justify-between items-center">
           <p className="text-primary font-semibold text-lg">{formatPrice(product.price)}</p>
           <Button asChild variant="secondary" size="sm">
-            <Link href={`/products/${product.slug}`}>Ver</Link>
+            <Link href={`/products/${productSlug}`}>Ver</Link>
           </Button>
         </CardFooter>
       </div>
