@@ -10,6 +10,7 @@ import { useCollection, useFirestore, useMemoFirebase, useDoc } from '@/firebase
 import { collection, query, limit, doc } from 'firebase/firestore';
 import type { Product, HomePageSettings } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
   const firestore = useFirestore();
@@ -27,7 +28,8 @@ export default function Home() {
   const { data: featuredProducts, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
   const { data: settings, isLoading: isLoadingSettings } = useDoc<HomePageSettings>(settingsDocRef);
   
-  const heroImageUrl = settings?.heroImageUrl || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzLsIA7N1QaAI8EgF7xTVPlDZKmjdxokRaCQ&s';
+  const heroPlaceholder = PlaceHolderImages.find(p => p.id === 'hero');
+  const heroImageUrl = settings?.heroImageUrl || heroPlaceholder?.imageUrl || 'https://images.unsplash.com/photo-1619623523528-6a5d1141975c?w=1080';
 
 
   return (
