@@ -17,9 +17,10 @@ export default function ProductCard({ product }: ProductCardProps) {
     }).format(price);
   };
   
+  // Compatibilidad con el formato de array de imágenes o string único
   const imageUrl = product.images && product.images.length > 0 
-    ? product.images[0]
-    : 'https://placehold.co/600x600/F5F5F0/2D241E?text=Sol+de+Verano';
+    ? product.images[0] 
+    : (product as any).imageUrl || 'https://placehold.co/600x600/F5F5F0/2D241E?text=Sol+de+Verano';
   
   const productSlug = product.slug || product.id;
 

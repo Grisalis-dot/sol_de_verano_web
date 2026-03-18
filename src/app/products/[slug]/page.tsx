@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetailPage() {
   const params = useParams();
-  const slug = params.slug as string;
+  const slug = params?.slug as string;
 
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -56,6 +56,11 @@ export default function ProductDetailPage() {
   }
   
   const isBeachwear = product.category === 'ropa-playa';
+  
+  // Asegurar que siempre tengamos un array de imágenes
+  const productImages = product.images && product.images.length > 0 
+    ? product.images 
+    : [(product as any).imageUrl || 'https://placehold.co/600x600/F5F5F0/2D241E?text=Sin+Imagen'];
 
   const colorOptions = useMemo(() => {
     if (!product?.variants) return [];
@@ -123,7 +128,7 @@ export default function ProductDetailPage() {
         <div>
           <div className="aspect-square relative w-full overflow-hidden rounded-lg shadow-lg mb-4">
             <Image
-              src={product.images[selectedImage]}
+              src={productImages[selectedImage]}
               alt={product.name}
               fill
               className="object-cover transition-opacity duration-300"
@@ -131,8 +136,8 @@ export default function ProductDetailPage() {
               priority
             />
           </div>
-          <div className="flex gap-2 md:gap-4">
-            {product.images.map((img, index) => (
+          <div className="flex flex-wrap gap-2 md:gap-4">
+            {productImages.map((img, index) => (
               <div
                 key={index}
                 className={`w-20 h-20 md:w-24 md:h-24 relative rounded-md overflow-hidden cursor-pointer border-2 transition-colors ${selectedImage === index ? 'border-primary' : 'border-transparent hover:border-border'}`}
@@ -153,14 +158,19 @@ export default function ProductDetailPage() {
         {/* Product Info */}
         <div className="flex flex-col justify-center">
           <h1 className="text-3xl lg:text-4xl font-headline font-bold mb-3">{product.name}</h1>
-          <p className="text-2xl md:text-3xl text-primary font-semibold mb-4">{formatPrice(product.price)}</p>
+          <div className="flex items-center gap-4 mb-4">
+            <p className="text-2xl md:text-3xl text-primary font-semibold">{formatPrice(product.price)}</p>
+            <div className="px-3 py-1 bg-secondary/20 text-secondary-foreground text-xs rounded-full uppercase tracking-widest font-bold">
+              {product.category.replace('-', ' ')}
+            </div>
+          </div>
           <p className="text-muted-foreground mb-6 leading-relaxed">{product.description}</p>
 
           {isBeachwear && product.variants && product.variants.length > 0 && (
             <div className="space-y-6 mb-6">
               {/* Color Selector */}
               <div>
-                <Label className="text-lg font-medium mb-2 block">Color: <span className='text-muted-foreground'>{selectedColor}</span></Label>
+                <Label className="text-lg font-medium mb-2 block">Color: <span className='text-muted-foreground font-light ml-2'>{selectedColor}</span></Label>
                 <RadioGroup onValueChange={handleColorSelect} value={selectedColor} className="flex flex-wrap gap-2">
                     {colorOptions.map(color => (
                         <div key={color}>
@@ -168,8 +178,8 @@ export default function ProductDetailPage() {
                             <Label 
                                 htmlFor={`color-${color}`}
                                 className={cn(
-                                    "cursor-pointer rounded-md border-2 px-4 py-2 text-sm transition-colors",
-                                    selectedColor === color ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted/50'
+                                    "cursor-pointer rounded-md border-2 px-4 py-2 text-sm transition-all",
+                                    selectedColor === color ? 'border-primary bg-primary/10 font-bold' : 'border-border hover:bg-muted/50'
                                 )}
                             >
                                 {color}
@@ -182,7 +192,7 @@ export default function ProductDetailPage() {
               {/* Size Selector */}
               {selectedColor && (
                 <div>
-                    <Label className="text-lg font-medium mb-2 block">Talla: <span className='text-muted-foreground'>{selectedSize}</span></Label>
+                    <Label className="text-lg font-medium mb-2 block">Talla: <span className='text-muted-foreground font-light ml-2'>{selectedSize}</span></Label>
                     <RadioGroup onValueChange={handleSizeSelect} value={selectedSize} className="flex flex-wrap gap-2">
                         {availableSizesForSelectedColor.map(size => {
                             const variant = product.variants?.find(v => v.color === selectedColor && v.size === size);
@@ -193,9 +203,9 @@ export default function ProductDetailPage() {
                                     <Label 
                                         htmlFor={`size-${size}`}
                                         className={cn(
-                                            "cursor-pointer rounded-md border-2 px-4 py-2 text-sm transition-colors",
+                                            "cursor-pointer rounded-md border-2 px-4 py-2 text-sm transition-all",
                                             !isAvailable && "cursor-not-allowed opacity-50 text-muted-foreground line-through",
-                                            isAvailable && (selectedSize === size ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted/50')
+                                            isAvailable && (selectedSize === size ? 'border-primary bg-primary/10 font-bold' : 'border-border hover:bg-muted/50')
                                         )}
                                     >
                                         {size}
@@ -213,51 +223,31 @@ export default function ProductDetailPage() {
               {currentStock > 0 ? (
                 <>
                     <CheckCircle className="text-accent w-5 h-5"/>
-                    <p className="text-muted-foreground">{currentStock} disponibles</p>
+                    <p className="text-muted-foreground text-sm">{currentStock} unidades disponibles</p>
                 </>
               ) : (
                 <>
                     <XCircle className="text-destructive w-5 h-5"/>
-                    <p className="text-destructive">Agotado</p>
+                    <p className="text-destructive text-sm font-bold">Temporalmente agotado</p>
                 </>
               )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
-            <div className="flex items-center border rounded-md">
+          <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
+            <div className="flex items-center border-2 border-border rounded-md bg-white">
               <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={currentStock === 0 || quantity <= 1}>
                 <Minus className="w-4 h-4" />
               </Button>
-              <span className="w-12 text-center font-medium">{quantity}</span>
+              <span className="w-10 text-center font-bold">{quantity}</span>
               <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.min(currentStock, quantity + 1))} disabled={currentStock === 0 || quantity >= currentStock}>
                 <Plus className="w-4 h-4" />
               </Button>
             </div>
-            <Button size="lg" onClick={handleAddToCart} className="w-full sm:w-auto sm:flex-grow" disabled={currentStock === 0}>
+            <Button size="lg" onClick={handleAddToCart} className="w-full sm:w-auto sm:flex-grow h-12 text-base shadow-lg" disabled={currentStock === 0}>
               <ShoppingCart className="mr-2 h-5 w-5" />
               Añadir al carrito
             </Button>
           </div>
-          
-          {product.videos && product.videos.length > 0 && (
-            <div className="mt-8">
-              <h3 className="text-xl md:text-2xl font-headline font-bold mb-4">Videos</h3>
-              <div className="grid grid-cols-1 gap-4">
-                {product.videos.map((videoUrl, index) => (
-                  <div key={index} className="aspect-w-16 aspect-h-9">
-                    <iframe
-                      src={videoUrl.replace("watch?v=", "embed/")}
-                      title={`Video del producto ${index + 1}`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="w-full h-full rounded-lg"
-                    ></iframe>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
         </div>
       </div>
     </div>
