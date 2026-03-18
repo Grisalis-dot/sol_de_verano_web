@@ -1,16 +1,15 @@
-
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, deleteDoc } from 'firebase/firestore';
 import type { Product, Order, User } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlusCircle, Edit, Trash2, Package, Users, ShoppingCart, Settings, Bell, Wallet } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import ProductForm from './product-form';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import HeroImageForm from './hero-image-form';
@@ -19,6 +18,7 @@ import CompanySettingsForm from './company-settings-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import NotificationsTab from './notifications-tab';
 import PaymentsManager from './payments-manager';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
@@ -199,7 +199,7 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="notifications">
-          <NotificationsTab />
+          <NotificationsTab onManageProduct={handleEdit} />
         </TabsContent>
 
         <TabsContent value="payments">

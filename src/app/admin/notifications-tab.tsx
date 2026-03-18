@@ -1,15 +1,18 @@
-
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, ShoppingBag, Check, Trash2, MessageSquare } from 'lucide-react';
+import { AlertCircle, ShoppingBag, MessageSquare } from 'lucide-react';
 import type { Product, Order } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 
-export default function NotificationsTab() {
+interface NotificationsTabProps {
+  onManageProduct: (product: Product) => void;
+}
+
+export default function NotificationsTab({ onManageProduct }: NotificationsTabProps) {
   const firestore = useFirestore();
 
   // Low stock products
@@ -35,7 +38,7 @@ export default function NotificationsTab() {
 
   return (
     <div className="grid md:grid-cols-2 gap-8">
-      <Card border="destructive">
+      <Card className="border-destructive">
         <CardHeader>
           <div className="flex justify-between items-center">
             <CardTitle className="text-destructive flex items-center gap-2">
@@ -48,12 +51,12 @@ export default function NotificationsTab() {
         <CardContent className="space-y-4">
           {outOfStockProducts?.length === 0 ? <p className="text-sm text-muted-foreground">Todo en orden.</p> :
             outOfStockProducts?.map(product => (
-              <div key={product.id} className="flex justify-between items-center p-3 border rounded-md">
+              <div key={product.id} className="flex justify-between items-center p-3 border rounded-md bg-white">
                 <div>
                   <p className="font-bold">{product.name}</p>
                   <p className="text-xs text-muted-foreground">{product.category}</p>
                 </div>
-                <Button size="sm" variant="outline">Gestionar</Button>
+                <Button size="sm" variant="outline" onClick={() => onManageProduct(product)}>Gestionar</Button>
               </div>
             ))
           }
@@ -73,9 +76,9 @@ export default function NotificationsTab() {
         <CardContent className="space-y-4">
           {newOrders?.length === 0 ? <p className="text-sm text-muted-foreground">No hay pedidos nuevos.</p> :
             newOrders?.map(order => (
-              <div key={order.id} className="flex flex-col gap-2 p-3 border rounded-md">
+              <div key={order.id} className="flex flex-col gap-2 p-3 border rounded-md bg-white">
                 <div className="flex justify-between items-center">
-                  <p className="font-bold">Pedido #{order.id}</p>
+                  <p className="font-bold">Pedido #{order.id.slice(0, 8)}</p>
                   <p className="font-bold text-primary">${order.total.toLocaleString()}</p>
                 </div>
                 <p className="text-sm">Cliente: {order.userName}</p>
