@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
@@ -10,12 +10,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { User, Package, MapPin, Edit } from 'lucide-react';
+import { User, Package, MapPin, Edit, Lock, Eye, EyeOff } from 'lucide-react';
 import type { Order } from '@/lib/types';
+import { updatePassword } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
-  const { user, loading } = useAuth();
+  const { user, firebaseUser, loading } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -30,6 +38,57 @@ export default function ProfilePage() {
         </div>
     );
   }
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firebaseUser) return;
+
+    if (newPassword.length < 6) {
+      toast({
+        variant: 'destructive',
+        title: 'Contraseña muy corta',
+        description: 'La contraseña debe tener al menos 6 caracteres.',
+      });
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'Error de coincidencia',
+        description: 'Las contraseñas no coinciden.',
+      });
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      await updatePassword(firebaseUser, newPassword);
+      toast({
+        title: 'Contraseña actualizada',
+        description: 'Tu contraseña ha sido cambiada con éxito.',
+      });
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error: any) {
+      console.error(error);
+      if (error.code === 'auth/requires-recent-login') {
+        toast({
+          variant: 'destructive',
+          title: 'Sesión expirada',
+          description: 'Por seguridad, debes volver a iniciar sesión para cambiar tu contraseña.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'No se pudo actualizar la contraseña. Inténtalo de nuevo más tarde.',
+        });
+      }
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('es-CO', {
@@ -60,8 +119,8 @@ export default function ProfilePage() {
   return (
     <div className="container py-8 md:py-12">
       <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-            <User className="w-8 h-8 text-muted-foreground" />
+        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center flex-shrink-0 border-2 border-primary/20">
+            <User className="w-8 h-8 text-primary" />
         </div>
         <div className="text-center sm:text-left">
             <h1 className="text-2xl md:text-3xl font-headline font-bold">{user.name}</h1>
@@ -69,11 +128,13 @@ export default function ProfilePage() {
         </div>
       </div>
       <Tabs defaultValue="orders" className="w-full">
-        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
-          <TabsTrigger value="orders" className="py-2 sm:py-1.5"><Package className="mr-2 h-4 w-4" />Mis Pedidos</TabsTrigger>
-          <TabsTrigger value="profile" className="py-2 sm:py-1.5"><User className="mr-2 h-4 w-4" />Mi Perfil</TabsTrigger>
-          <TabsTrigger value="addresses" className="py-2 sm:py-1.5"><MapPin className="mr-2 h-4 w-4" />Direcciones</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto">
+          <TabsTrigger value="orders" className="py-2"><Package className="mr-2 h-4 w-4" />Pedidos</TabsTrigger>
+          <TabsTrigger value="profile" className="py-2"><User className="mr-2 h-4 w-4" />Perfil</TabsTrigger>
+          <TabsTrigger value="addresses" className="py-2"><MapPin className="mr-2 h-4 w-4" />Direcciones</TabsTrigger>
+          <TabsTrigger value="security" className="py-2"><Lock className="mr-2 h-4 w-4" />Seguridad</TabsTrigger>
         </TabsList>
+
         <TabsContent value="orders">
           <Card>
             <CardHeader>
@@ -82,10 +143,10 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {user.orders && user.orders.length > 0 ? user.orders.map(order => (
-                <div key={order.id} className="border p-4 rounded-lg">
+                <div key={order.id} className="border p-4 rounded-lg bg-white shadow-sm">
                     <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-4">
                         <div>
-                            <p className="font-bold text-lg">Pedido #{order.id}</p>
+                            <p className="font-bold text-lg text-primary">Pedido #{order.id}</p>
                             <p className="text-sm text-muted-foreground">Realizado el {formatDate(order.date)}</p>
                         </div>
                         <div className="text-left sm:text-right">
@@ -93,61 +154,126 @@ export default function ProfilePage() {
                              <span className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`}></span>
                              <p className="font-semibold">{order.status}</p>
                            </div>
-                           <p className="font-bold">{formatPrice(order.total)}</p>
+                           <p className="font-bold text-lg">{formatPrice(order.total)}</p>
                         </div>
                     </div>
                     <Separator/>
                     <div className="mt-4 space-y-4">
                         {order.items.map(item => (
                             <div key={item.id} className="flex items-center gap-4">
-                                <Image src={item.image} alt={item.name} width={64} height={64} className="rounded-md object-cover" />
-                                <div>
-                                    <p>{item.name}</p>
-                                    <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
+                                <div className="relative w-16 h-16 rounded-md overflow-hidden flex-shrink-0">
+                                  <Image src={item.image} alt={item.name} fill className="object-cover" />
+                                </div>
+                                <div className="flex-grow">
+                                    <p className="font-medium">{item.name}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {item.color && item.size ? `${item.color} / ${item.size} | ` : ''}
+                                      Cantidad: {item.quantity}
+                                    </p>
                                 </div>
                             </div>
                         ))}
                     </div>
                 </div>
               )) : (
-                <p>Aún no has realizado ningún pedido.</p>
+                <p className="text-center py-8 text-muted-foreground">Aún no has realizado ningún pedido.</p>
               )}
             </CardContent>
           </Card>
         </TabsContent>
+
         <TabsContent value="profile">
           <Card>
             <CardHeader>
               <CardTitle>Información del Perfil</CardTitle>
-              <CardDescription>Edita tu información personal.</CardDescription>
+              <CardDescription>Edita tu información personal de contacto.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="name">Nombre Completo</Label>
-                    <Input id="name" defaultValue={user.name} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="email">Correo Electrónico</Label>
-                    <Input id="email" type="email" defaultValue={user.email} disabled />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                      <Label htmlFor="name">Nombre Completo</Label>
+                      <Input id="name" defaultValue={user.name} />
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="email">Correo Electrónico</Label>
+                      <Input id="email" type="email" defaultValue={user.email} disabled className="bg-muted" />
+                  </div>
                 </div>
                 <Button className="mt-2"><Edit className="mr-2 h-4 w-4" /> Guardar Cambios</Button>
             </CardContent>
           </Card>
         </TabsContent>
+
         <TabsContent value="addresses">
            <Card>
             <CardHeader>
               <CardTitle>Direcciones Guardadas</CardTitle>
-              <CardDescription>Gestiona tus direcciones de envío.</CardDescription>
+              <CardDescription>Gestiona tus ubicaciones para envíos rápidos.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-               {user.addresses && user.addresses.map((address, index) => (
-                   <div key={index} className="border p-4 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                       <p className="flex-grow">{address}</p>
-                       <Button variant="outline" size="sm">Editar</Button>
+               {user.addresses && user.addresses.length > 0 ? user.addresses.map((address, index) => (
+                   <div key={index} className="border p-4 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
+                       <div className="flex items-start gap-3">
+                         <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                         <p className="text-sm">{address}</p>
+                       </div>
+                       <div className="flex gap-2 w-full sm:w-auto">
+                         <Button variant="outline" size="sm" className="flex-1 sm:flex-none">Editar</Button>
+                       </div>
                    </div>
-               ))}
-               <Button variant="secondary">Añadir Nueva Dirección</Button>
+               )) : (
+                 <p className="text-sm text-muted-foreground">No tienes direcciones guardadas.</p>
+               )}
+               <Button variant="secondary" className="w-full sm:w-auto">Añadir Nueva Dirección</Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="security">
+          <Card>
+            <CardHeader>
+              <CardTitle>Seguridad de la Cuenta</CardTitle>
+              <CardDescription>Actualiza tu contraseña para mantener tu cuenta segura.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handlePasswordUpdate} className="max-w-md space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="new-password">Nueva Contraseña</Label>
+                  <div className="relative">
+                    <Input 
+                      id="new-password" 
+                      type={showPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Mínimo 6 caracteres"
+                      required
+                    />
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="icon" 
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirm-password">Confirmar Nueva Contraseña</Label>
+                  <Input 
+                    id="confirm-password" 
+                    type={showPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repite tu nueva contraseña"
+                    required
+                  />
+                </div>
+                <Button type="submit" disabled={isUpdatingPassword} className="w-full sm:w-auto">
+                  {isUpdatingPassword ? 'Actualizando...' : 'Actualizar Contraseña'}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </TabsContent>
