@@ -29,12 +29,11 @@ import type { Product } from '@/lib/types';
 import { categories } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { PlusCircle, Trash2, X, AlertTriangle, Loader2 } from 'lucide-react';
+import { PlusCircle, Trash2, X, Loader2 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface ProductFormProps {
   isOpen: boolean;
@@ -182,7 +181,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             newVideoUrls = await uploadFiles(data.videos, currentProductId, 'videos');
         } catch (storageError: any) {
             console.error("Storage upload error:", storageError);
-            throw new Error(`Error de subida. Es muy probable que necesites configurar CORS en tu bucket de Firebase Storage para permitir subidas desde este dominio.`);
+            throw new Error(`Error de subida. Por favor, verifica tu conexión o el tipo de archivo.`);
         }
         
         const finalImages = [...existingImages, ...newImageUrls];
@@ -229,7 +228,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             toast({ 
                 variant: 'destructive', 
                 title: 'Error al procesar', 
-                description: error.message || 'No se pudo guardar el producto. Revisa la consola para más detalles.' 
+                description: error.message || 'No se pudo guardar el producto. Inténtalo de nuevo.' 
             });
         }
     } finally {
@@ -245,14 +244,6 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         </DialogHeader>
         <ScrollArea className="max-h-[80vh] pr-6">
         <div className="space-y-6 py-4">
-          <Alert variant="destructive" className="bg-destructive/10 border-destructive/20">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle className="font-bold">Nota de Desarrollo (CORS)</AlertTitle>
-            <AlertDescription className="text-xs">
-              Si la subida falla con <code>net::ERR_FAILED</code>, es un bloqueo de seguridad de Firebase. Debes configurar <b>CORS</b> en tu bucket de Google Cloud.
-            </AlertDescription>
-          </Alert>
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="name" className="text-foreground font-semibold">Nombre del Producto</Label>

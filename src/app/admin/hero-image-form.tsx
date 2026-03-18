@@ -13,9 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Upload, AlertCircle, Loader2 } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
 import Image from 'next/image';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
   heroImageFile: z
@@ -111,8 +110,8 @@ export default function HeroImageForm() {
         console.error("Error updating hero image:", error);
         toast({ 
           variant: 'destructive', 
-          title: 'Error de red / CORS', 
-          description: 'No se pudo subir la imagen. Es muy probable que necesites configurar CORS en tu bucket de Firebase Storage.' 
+          title: 'Error de subida', 
+          description: 'No se pudo subir la imagen. Por favor, inténtalo de nuevo.' 
         });
     } finally {
         setIsSubmitting(false);
@@ -126,14 +125,6 @@ export default function HeroImageForm() {
         <CardDescription>Esta imagen aparecerá en la parte superior de la página de inicio.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Alert variant="destructive" className="bg-destructive/10 border-destructive/20">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle className="font-bold">Error de CORS</AlertTitle>
-          <AlertDescription className="text-xs">
-            Si recibes un error de red, debes configurar el CORS de tu bucket en Google Cloud Console.
-          </AlertDescription>
-        </Alert>
-
         {isLoadingSettings ? (
           <Skeleton className="h-48 w-full rounded-xl" />
         ) : (

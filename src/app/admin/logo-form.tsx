@@ -84,7 +84,7 @@ export default function LogoForm() {
         toast({ 
             variant: 'destructive', 
             title: 'Error de subida',
-            description: 'Asegúrate de tener configurado CORS en Firebase Storage.'
+            description: 'No se pudo actualizar el logo. Por favor, intenta de nuevo.'
         });
     } finally {
         setIsSubmitting(false);
