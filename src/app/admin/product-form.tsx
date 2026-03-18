@@ -5,7 +5,7 @@ import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useStorage } from '@/firebase';
-import { collection, addDoc, updateDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,13 +25,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Product, ProductVariant } from '@/lib/types';
+import type { Product } from '@/lib/types';
 import { categories } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { PlusCircle, Trash2, X } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface ProductFormProps {
   isOpen: boolean;
@@ -100,11 +102,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
     if (watchedImages && watchedImages.length > 0) {
       const urls = Array.from(watchedImages).map(file => URL.createObjectURL(file));
       setImagePreviews(urls);
-
-      // Cleanup function to revoke the object URLs
-      return () => {
-        urls.forEach(url => URL.revokeObjectURL(url));
-      };
+      return () => urls.forEach(url => URL.revokeObjectURL(url));
     } else {
       setImagePreviews([]);
     }
@@ -142,6 +140,8 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
   const generateSlug = (name: string) => {
     return name
       .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
       .replace(/ /g, '-')
       .replace(/[^\w-]+/g, '');
   };
@@ -154,8 +154,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
       const storagePath = `products/${productId}/${type}/${fileId}-${file.name}`;
       const storageRef = ref(storage, storagePath);
       await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(storageRef);
-      return downloadURL;
+      return await getDownloadURL(storageRef);
     });
 
     return Promise.all(uploadPromises);
@@ -171,72 +170,67 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
 
     try {
         const totalStock = isBeachwear 
-            ? (data.variants || []).reduce((sum, v) => sum + v.stock, 0)
-            : data.stock;
+            ? (data.variants || []).reduce((sum, v) => sum + Number(v.stock), 0)
+            : Number(data.stock);
 
-        const productData = {
+        const baseProductData = {
             name: data.name,
             description: data.description,
-            price: data.price,
+            price: Number(data.price),
             category: data.category,
             stock: totalStock,
             slug: generateSlug(data.name),
             variants: isBeachwear ? data.variants : [],
-            // Defer image handling
         };
 
-        if (product) {
-            // Editing existing product
-            const productId = product.id;
-            const newImageUrls = await uploadFiles(data.images, productId, 'images');
-            const newVideoUrls = await uploadFiles(data.videos, productId, 'videos');
-            
-            const finalImages = [...existingImages, ...newImageUrls];
-            
-            if (finalImages.length === 0) {
-              toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
-              setIsLoading(false);
-              return;
-            }
+        let currentProductId = product?.id;
+        let docRef;
 
-            const finalVideos = [...existingVideos, ...newVideoUrls];
-
-            const docRef = doc(firestore, 'products', productId);
-            await updateDoc(docRef, {
-                ...productData,
-                images: finalImages,
-                videos: finalVideos,
-            });
-            toast({ title: 'Producto actualizado', description: 'El producto se ha guardado correctamente.' });
+        // Si es un producto nuevo, lo creamos primero para obtener el ID
+        if (!currentProductId) {
+            const newDoc = await addDoc(collection(firestore, 'products'), baseProductData);
+            currentProductId = newDoc.id;
+            docRef = newDoc;
         } else {
-            // Creating new product
-            const docRef = await addDoc(collection(firestore, 'products'), productData);
-            const productId = docRef.id;
-
-            const newImageUrls = await uploadFiles(data.images, productId, 'images');
-            const newVideoUrls = await uploadFiles(data.videos, productId, 'videos');
-
-            if (newImageUrls.length === 0) {
-                toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
-                // Here you might want to delete the created doc since it has no images
-                setIsLoading(false);
-                return;
-            }
-
-            await updateDoc(docRef, {
-                images: newImageUrls,
-                videos: newVideoUrls,
-            });
-
-            toast({ title: 'Producto creado', description: 'El nuevo producto se ha añadido a la tienda.' });
+            docRef = doc(firestore, 'products', currentProductId);
         }
 
-        setIsOpen(false);
+        // Subida de archivos (imágenes y videos nuevos)
+        const newImageUrls = await uploadFiles(data.images, currentProductId, 'images');
+        const newVideoUrls = await uploadFiles(data.videos, currentProductId, 'videos');
+        
+        const finalImages = [...existingImages, ...newImageUrls];
+        const finalVideos = [...existingVideos, ...newVideoUrls];
+
+        if (finalImages.length === 0) {
+            toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
+            setIsLoading(false);
+            return;
+        }
+
+        // Actualización final con URLs de archivos y datos completos
+        // Usamos patrón no bloqueante para la actualización final
+        updateDoc(docRef, {
+            ...baseProductData,
+            images: finalImages,
+            videos: finalVideos,
+        }).then(() => {
+            toast({ title: product ? 'Producto actualizado' : 'Producto creado' });
+            setIsLoading(false);
+            setIsOpen(false);
+        }).catch(async (serverError) => {
+            setIsLoading(false);
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'update',
+                requestResourceData: { ...baseProductData, images: finalImages, videos: finalVideos },
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
+
     } catch (error) {
-        console.error("Error saving product:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar el producto.' });
-    } finally {
         setIsLoading(false);
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo procesar el producto.' });
     }
 };
 
@@ -297,19 +291,16 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
                 {fields.map((field, index) => (
                     <div key={field.id} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center border-t pt-2">
                         <div className="space-y-1">
-                            <Label htmlFor={`variants.${index}.color`} className="text-xs">Color</Label>
+                            <Label className="text-xs">Color</Label>
                             <Input {...register(`variants.${index}.color`)} placeholder="Ej: Rojo"/>
-                            {errors.variants?.[index]?.color && <p className="text-xs text-destructive">{errors.variants?.[index]?.color?.message}</p>}
                         </div>
                         <div className="space-y-1">
-                            <Label htmlFor={`variants.${index}.size`} className="text-xs">Talla</Label>
+                            <Label className="text-xs">Talla</Label>
                             <Input {...register(`variants.${index}.size`)} placeholder="Ej: M" />
-                            {errors.variants?.[index]?.size && <p className="text-xs text-destructive">{errors.variants?.[index]?.size?.message}</p>}
                         </div>
                         <div className="space-y-1">
-                            <Label htmlFor={`variants.${index}.stock`} className="text-xs">Stock</Label>
+                            <Label className="text-xs">Stock</Label>
                             <Input {...register(`variants.${index}.stock`)} type="number" placeholder="0" />
-                            {errors.variants?.[index]?.stock && <p className="text-xs text-destructive">{errors.variants?.[index]?.stock?.message}</p>}
                         </div>
                         <Button type="button" variant="ghost" size="icon" className="mt-4" onClick={() => remove(index)}>
                             <Trash2 className="h-4 w-4 text-destructive" />
@@ -328,12 +319,11 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
           <div className="space-y-2">
             <Label htmlFor="images">Imágenes del Producto</Label>
             <Input id="images" type="file" accept="image/*" multiple {...register('images')} className="file:text-foreground" />
-            {errors.images && <p className="text-sm text-destructive">{errors.images.message as string}</p>}
             
             <div className="flex flex-wrap gap-2 mt-2">
               {existingImages.map((url, index) => (
                 <div key={index} className="relative w-24 h-24">
-                  <Image src={url} alt="Imagen existente" layout="fill" className="rounded-md object-cover" />
+                  <Image src={url} alt="Existente" fill className="rounded-md object-cover" />
                   <Button type="button" variant="destructive" size="icon" className="absolute -top-2 -right-2 h-6 w-6 rounded-full" onClick={() => handleRemoveExistingImage(url)}>
                     <X className="h-4 w-4" />
                   </Button>
@@ -341,7 +331,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
               ))}
                {imagePreviews.map((preview, index) => (
                 <div key={index} className="relative w-24 h-24">
-                  <Image src={preview} alt="Vista previa" layout="fill" className="rounded-md object-cover" />
+                  <Image src={preview} alt="Vista previa" fill className="rounded-md object-cover" />
                 </div>
               ))}
             </div>
@@ -349,8 +339,6 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
            <div className="space-y-2">
             <Label htmlFor="videos">Videos del Producto (Opcional)</Label>
             <Input id="videos" type="file" accept="video/*" multiple {...register('videos')} className="file:text-foreground" />
-            {errors.videos && <p className="text-sm text-destructive">{errors.videos.message as string}</p>}
-             {/* Add video previews if necessary */}
           </div>
           <DialogFooter className="pt-4">
             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancelar</Button>
