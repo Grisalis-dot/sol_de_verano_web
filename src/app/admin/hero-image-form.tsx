@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Upload, AlertCircle } from 'lucide-react';
+import { Upload, AlertCircle, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -62,10 +62,10 @@ export default function HeroImageForm() {
       if (!heroImageFile) {
         setPreviewImage(settings.heroImageUrl);
       }
-    } else {
-        setPreviewImage("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxITEhUTExIWFhUXGB8bGBcXGBcZIBcgGBcaGBodHRodHSggGBolGxgaITEhJSorLi4uFx8zODMtNygtLisBCgoKDg0OGxAQGi8lICUvLS0tLzEtLS0tLi0tLS0vLS0uLS0tLS0tLS4rLS0tLS0tLy0tLSstLS0tLS0tLS0tLf/AABEIAQMAwgMBIgACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABLEAACAQIEAwQHAwgIBAUFAAABAhEAAwQSITEFQVEGImFxEzKBkaGxwUJS0QcUI2JygrLwJDNzkqLC4fE0U2OzFRYlQ6MXdNLT4v/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EADARAAICAQMBBwMDBAMAAAAAAAABAhEDEiExQQQTIlFhcfAyocFSkeEjgbHRBTPx/aAAwDAQACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABLEAACAQIEAwQHAwgIBAUFAAABAhEAAwQSITEFQVEGImFxEzKBkaGxwUJS0QcUI2JygrLwJDNzkqLC4fE0U2OzFRYlQ6MXdNLT4v/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EADARAAICAQMBBwMDBAMAAAAAAAABAhEDEiExQQQTIlFhcfAyocFSkeEjgbHRBTPx/9k=");
+    } else if (!isLoadingSettings) {
+        setPreviewImage("/fondo.jpg");
     }
-  }, [settings, heroImageFile]);
+  }, [settings, heroImageFile, isLoadingSettings]);
   
   useEffect(() => {
     if (heroImageFile && heroImageFile instanceof File) {
@@ -111,8 +111,8 @@ export default function HeroImageForm() {
         console.error("Error updating hero image:", error);
         toast({ 
           variant: 'destructive', 
-          title: 'Error de subida', 
-          description: 'No se pudo subir la imagen. Es muy probable que necesites configurar CORS en tu bucket de Storage para permitir subidas desde este dominio.' 
+          title: 'Error de red / CORS', 
+          description: 'No se pudo subir la imagen. Es muy probable que necesites configurar CORS en tu bucket de Firebase Storage.' 
         });
     } finally {
         setIsSubmitting(false);
@@ -120,52 +120,56 @@ export default function HeroImageForm() {
   };
   
   return (
-    <Card>
+    <Card className="shadow-lg border-none">
       <CardHeader>
-        <CardTitle>Configuración de la Página de Inicio</CardTitle>
-        <CardDescription>Sube la imagen principal que se muestra en la cabecera de la tienda.</CardDescription>
+        <CardTitle>Imagen de Portada</CardTitle>
+        <CardDescription>Esta imagen aparecerá en la parte superior de la página de inicio.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Alert variant="destructive" className="bg-destructive/10">
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/20">
           <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error de Red / CORS</AlertTitle>
+          <AlertTitle className="font-bold">Error de CORS</AlertTitle>
           <AlertDescription className="text-xs">
-            Si recibes <code>net::ERR_FAILED</code>, debes configurar el CORS de tu bucket en Google Cloud Console.
+            Si recibes un error de red, debes configurar el CORS de tu bucket en Google Cloud Console.
           </AlertDescription>
         </Alert>
 
         {isLoadingSettings ? (
-          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-48 w-full rounded-xl" />
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
-              <Label>Imagen Principal Actual</Label>
-              {previewImage ? (
-                <div className="relative aspect-video w-full max-w-lg overflow-hidden rounded-md border">
-                  <Image src={previewImage} alt="Vista previa de la imagen principal" fill className="object-cover" />
-                </div>
-              ) : (
-                <div className="flex aspect-video w-full max-w-lg items-center justify-center rounded-md border border-dashed">
-                  <p className="text-muted-foreground">No hay imagen</p>
-                </div>
-              )}
+              <Label className="font-semibold">Vista Previa Actual</Label>
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl border-4 border-white shadow-inner bg-muted">
+                {previewImage ? (
+                  <Image src={previewImage} alt="Vista previa" fill className="object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-muted-foreground">
+                    Sin imagen cargada
+                  </div>
+                )}
+              </div>
             </div>
             
             <div className="space-y-2">
-                <Label htmlFor="heroImageFile">Subir Nueva Imagen</Label>
+                <Label htmlFor="heroImageFile" className="font-semibold">Elegir Nueva Imagen</Label>
                 <Input
                     id="heroImageFile"
                     type="file"
                     accept="image/*"
-                    className="file:text-foreground"
+                    className="cursor-pointer file:bg-primary file:text-white file:border-none file:rounded-full file:px-4 file:mr-4"
                     {...register('heroImageFile')}
                     disabled={isSubmitting}
                 />
                 {formErrors.heroImageFile && <p className="text-sm text-destructive">{formErrors.heroImageFile.message as string}</p>}
             </div>
             
-            <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Guardando...' : <><Upload className="mr-2 h-4 w-4" /> Guardar y Subir Imagen</>}
+            <Button type="submit" disabled={isSubmitting} className="w-full rounded-full shadow-lg h-12">
+                {isSubmitting ? (
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando...</>
+                ) : (
+                    <><Upload className="mr-2 h-4 w-4" /> Subir y Guardar</>
+                )}
             </Button>
           </form>
         )}

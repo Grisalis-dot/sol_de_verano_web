@@ -29,7 +29,7 @@ import type { Product } from '@/lib/types';
 import { categories } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { PlusCircle, Trash2, X, AlertTriangle } from 'lucide-react';
+import { PlusCircle, Trash2, X, AlertTriangle, Loader2 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -182,7 +182,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             newVideoUrls = await uploadFiles(data.videos, currentProductId, 'videos');
         } catch (storageError: any) {
             console.error("Storage upload error:", storageError);
-            throw new Error(`Error al subir archivos: ${storageError.message}. Revisa la configuración de CORS en Firebase Storage.`);
+            throw new Error(`Error de subida. Es muy probable que necesites configurar CORS en tu bucket de Firebase Storage para permitir subidas desde este dominio.`);
         }
         
         const finalImages = [...existingImages, ...newImageUrls];
@@ -215,14 +215,12 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         await setDoc(docRef, finalProductData, { merge: true });
         
         toast({ title: product ? 'Producto actualizado' : 'Producto creado' });
-        setIsLoading(false);
         setIsOpen(false);
 
     } catch (error: any) {
-        setIsLoading(false);
         console.error("Error processing product:", error);
         
-        if (error.message.includes('permission-denied')) {
+        if (error.message?.includes('permission-denied')) {
              errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: 'products',
                 operation: 'write',
@@ -230,55 +228,59 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         } else {
             toast({ 
                 variant: 'destructive', 
-                title: 'Error', 
-                description: error.message || 'No se pudo procesar el producto.' 
+                title: 'Error al procesar', 
+                description: error.message || 'No se pudo guardar el producto. Revisa la consola para más detalles.' 
             });
         }
+    } finally {
+        setIsLoading(false);
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl bg-background border-none shadow-2xl">
         <DialogHeader>
-          <DialogTitle>{product ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
+          <DialogTitle className="text-2xl font-headline font-bold">{product ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[80vh] pr-6">
-        <div className="space-y-4 py-4">
-          <Alert variant="destructive" className="bg-destructive/10">
+        <div className="space-y-6 py-4">
+          <Alert variant="destructive" className="bg-destructive/10 border-destructive/20">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Importante: Configuración de Storage</AlertTitle>
+            <AlertTitle className="font-bold">Nota de Desarrollo (CORS)</AlertTitle>
             <AlertDescription className="text-xs">
-              Si recibes un error <code>net::ERR_FAILED</code> al subir imágenes, asegúrate de configurar <b>CORS</b> en tu bucket de Google Cloud Storage.
+              Si la subida falla con <code>net::ERR_FAILED</code>, es un bloqueo de seguridad de Firebase. Debes configurar <b>CORS</b> en tu bucket de Google Cloud.
             </AlertDescription>
           </Alert>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="name">Nombre del Producto</Label>
-              <Input id="name" {...register('name')} />
+              <Label htmlFor="name" className="text-foreground font-semibold">Nombre del Producto</Label>
+              <Input id="name" {...register('name')} className="bg-white" />
               {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
             </div>
+
             <div className="space-y-2">
-              <Label htmlFor="description">Descripción</Label>
-              <Textarea id="description" {...register('description')} />
+              <Label htmlFor="description" className="text-foreground font-semibold">Descripción</Label>
+              <Textarea id="description" {...register('description')} className="bg-white min-h-[100px]" />
               {errors.description && <p className="text-sm text-destructive">{errors.description.message}</p>}
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="price">Precio (COP)</Label>
-                <Input id="price" type="number" step="1" {...register('price')} />
+                <Label htmlFor="price" className="text-foreground font-semibold">Precio (COP)</Label>
+                <Input id="price" type="number" step="1" {...register('price')} className="bg-white" />
                 {errors.price && <p className="text-sm text-destructive">{errors.price.message}</p>}
               </div>
               <div className="space-y-2">
-                  <Label htmlFor="category">Categoría</Label>
+                  <Label htmlFor="category" className="text-foreground font-semibold">Categoría</Label>
                   <Controller
                       name="category"
                       control={control}
                       render={({ field }) => (
                           <Select onValueChange={field.onChange} value={field.value}>
-                              <SelectTrigger>
-                                  <SelectValue placeholder="Selecciona una categoría" />
+                              <SelectTrigger className="bg-white">
+                                  <SelectValue placeholder="Selecciona..." />
                               </SelectTrigger>
                               <SelectContent>
                                   {categories.map((cat) => (
@@ -293,68 +295,80 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             </div>
             
             {isBeachwear ? (
-              <div className="space-y-4 rounded-md border p-4">
-                  <div className="flex justify-between items-center">
-                      <Label className="font-semibold">Variantes (Talla/Color)</Label>
-                      <Button type="button" size="sm" variant="outline" onClick={() => append({ id: uuidv4(), color: '', size: '', stock: 0 })}>
-                          <PlusCircle className="mr-2 h-4 w-4" /> Añadir Variante
+              <div className="space-y-4 rounded-xl border-2 border-primary/10 p-5 bg-primary/5">
+                  <div className="flex justify-between items-center mb-4">
+                      <Label className="font-bold text-lg text-primary">Variantes de Talla y Color</Label>
+                      <Button type="button" size="sm" onClick={() => append({ id: uuidv4(), color: '', size: '', stock: 0 })} className="rounded-full shadow-md">
+                          <PlusCircle className="mr-2 h-4 w-4" /> Añadir
                       </Button>
                   </div>
-                  {fields.map((field, index) => (
-                      <div key={field.id} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center border-t pt-2">
-                          <div className="space-y-1">
-                              <Label className="text-xs">Color</Label>
-                              <Input {...register(`variants.${index}.color`)} placeholder="Ej: Rojo"/>
-                          </div>
-                          <div className="space-y-1">
-                              <Label className="text-xs">Talla</Label>
-                              <Input {...register(`variants.${index}.size`)} placeholder="Ej: M" />
-                          </div>
-                          <div className="space-y-1">
-                              <Label className="text-xs">Stock</Label>
-                              <Input {...register(`variants.${index}.stock`)} type="number" placeholder="0" />
-                          </div>
-                          <Button type="button" variant="ghost" size="icon" className="mt-4" onClick={() => remove(index)}>
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                      </div>
-                  ))}
+                  <div className="space-y-3">
+                    {fields.map((field, index) => (
+                        <div key={field.id} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_40px] gap-3 items-end bg-white p-3 rounded-lg border shadow-sm">
+                            <div className="space-y-1">
+                                <Label className="text-xs font-bold text-muted-foreground">Color</Label>
+                                <Input {...register(`variants.${index}.color`)} placeholder="Rojo" className="h-9"/>
+                            </div>
+                            <div className="space-y-1">
+                                <Label className="text-xs font-bold text-muted-foreground">Talla</Label>
+                                <Input {...register(`variants.${index}.size`)} placeholder="M" className="h-9" />
+                            </div>
+                            <div className="space-y-1">
+                                <Label className="text-xs font-bold text-muted-foreground">Stock</Label>
+                                <Input {...register(`variants.${index}.stock`)} type="number" className="h-9" />
+                            </div>
+                            <Button type="button" variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => remove(index)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    ))}
+                    {fields.length === 0 && <p className="text-center text-sm text-muted-foreground py-4">No hay variantes definidas.</p>}
+                  </div>
               </div>
             ) : (
                <div className="space-y-2">
-                <Label htmlFor="stock">Stock General</Label>
-                <Input id="stock" type="number" {...register('stock')} />
+                <Label htmlFor="stock" className="text-foreground font-semibold">Stock Total</Label>
+                <Input id="stock" type="number" {...register('stock')} className="bg-white" />
                 {errors.stock && <p className="text-sm text-destructive">{errors.stock.message}</p>}
               </div>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="images">Imágenes del Producto</Label>
-              <Input id="images" type="file" accept="image/*" multiple {...register('images')} className="file:text-foreground" />
+            <div className="space-y-3">
+              <Label className="text-foreground font-semibold">Imágenes del Producto</Label>
+              <Input id="images" type="file" accept="image/*" multiple {...register('images')} className="file:bg-primary file:text-white file:rounded-full file:px-4 file:mr-4 file:border-none bg-white cursor-pointer" />
               
-              <div className="flex flex-wrap gap-2 mt-2">
+              <div className="flex flex-wrap gap-3 mt-3">
                 {existingImages.map((url, index) => (
-                  <div key={index} className="relative w-24 h-24">
-                    <Image src={url} alt="Existente" fill className="rounded-md object-cover" />
-                    <Button type="button" variant="destructive" size="icon" className="absolute -top-2 -right-2 h-6 w-6 rounded-full" onClick={() => handleRemoveExistingImage(url)}>
+                  <div key={index} className="relative w-28 h-28 group">
+                    <Image src={url} alt="Existente" fill className="rounded-xl object-cover border-2 border-primary/10 shadow-sm" />
+                    <Button type="button" variant="destructive" size="icon" className="absolute -top-2 -right-2 h-7 w-7 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemoveExistingImage(url)}>
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
                 ))}
                  {imagePreviews.map((preview, index) => (
-                  <div key={index} className="relative w-24 h-24">
-                    <Image src={preview} alt="Vista previa" fill className="rounded-md object-cover" />
+                  <div key={index} className="relative w-28 h-28">
+                    <Image src={preview} alt="Vista previa" fill className="rounded-xl object-cover border-2 border-primary/20 shadow-md brightness-90" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 text-white animate-spin" />
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-             <div className="space-y-2">
-              <Label htmlFor="videos">Videos del Producto (Opcional)</Label>
-              <Input id="videos" type="file" accept="video/*" multiple {...register('videos')} className="file:text-foreground" />
-            </div>
-            <DialogFooter className="pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancelar</Button>
-              <Button type="submit" disabled={isLoading}>{isLoading ? 'Guardando...' : 'Guardar Producto'}</Button>
+
+            <DialogFooter className="pt-8 border-t">
+              <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={isLoading} className="rounded-full px-8">Cancelar</Button>
+              <Button type="submit" disabled={isLoading} className="rounded-full px-8 shadow-xl min-w-[150px]">
+                {isLoading ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> 
+                        Guardando...
+                    </>
+                ) : (
+                    product ? 'Actualizar Producto' : 'Crear Producto'
+                )}
+              </Button>
             </DialogFooter>
           </form>
         </div>

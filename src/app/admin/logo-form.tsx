@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -14,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Upload } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import type { HomePageSettings } from '@/lib/types';
 
@@ -49,6 +48,7 @@ export default function LogoForm() {
 
   useEffect(() => {
     if (settings?.logoUrl && !logoFile) setPreviewImage(settings.logoUrl);
+    else if (!settings?.logoUrl && !logoFile) setPreviewImage("/soldeverano.jpg");
   }, [settings, logoFile]);
 
   useEffect(() => {
@@ -63,8 +63,8 @@ export default function LogoForm() {
     if (!firestore || !storage || !settingsDocRef || !data.logoFile) return;
     setIsSubmitting(true);
     try {
-        // Delete old logo if exists
-        if (settings?.logoUrl) {
+        // Delete old logo if exists and it's a URL from storage
+        if (settings?.logoUrl && settings.logoUrl.includes('firebasestorage')) {
           try {
             const oldRef = ref(storage, settings.logoUrl);
             await deleteObject(oldRef);
@@ -77,32 +77,46 @@ export default function LogoForm() {
         const downloadURL = await getDownloadURL(storageRef);
 
         await setDoc(settingsDocRef, { logoUrl: downloadURL }, { merge: true });
-        toast({ title: 'Logo actualizado' });
+        toast({ title: 'Logo actualizado con éxito' });
         reset();
-    } catch (error) {
-        toast({ variant: 'destructive', title: 'Error al subir logo' });
+    } catch (error: any) {
+        console.error("Logo upload error:", error);
+        toast({ 
+            variant: 'destructive', 
+            title: 'Error de subida',
+            description: 'Asegúrate de tener configurado CORS en Firebase Storage.'
+        });
     } finally {
         setIsSubmitting(false);
     }
   };
 
   return (
-    <Card>
+    <Card className="shadow-lg border-none">
       <CardHeader>
-        <CardTitle>Logo del Sitio</CardTitle>
-        <CardDescription>Sube el logo principal.</CardDescription>
+        <CardTitle>Logo de la Marca</CardTitle>
+        <CardDescription>Sube tu logo oficial en alta resolución.</CardDescription>
       </CardHeader>
       <CardContent>
-        {isLoading ? <Skeleton className="h-24 w-full" /> : (
+        {isLoading ? <Skeleton className="h-24 w-full rounded-xl" /> : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="relative h-20 w-20 bg-muted/30 p-2 rounded-md border flex items-center justify-center">
-                {previewImage && <Image src={previewImage} alt="Logo" width={64} height={64} className="object-contain" />}
+            <div className="flex flex-col sm:flex-row items-center gap-6">
+              <div className="relative h-28 w-28 bg-white p-3 rounded-full border-4 border-primary/10 shadow-md flex items-center justify-center overflow-hidden">
+                {previewImage ? (
+                  <Image src={previewImage} alt="Logo" width={80} height={80} className="object-contain" />
+                ) : (
+                  <Upload className="h-8 w-8 text-muted-foreground" />
+                )}
               </div>
-              <div className="flex-grow space-y-2">
-                <Input type="file" accept="image/*" {...register('logoFile')} disabled={isSubmitting} />
-                <Button type="submit" disabled={isSubmitting || !logoFile} size="sm">
-                  {isSubmitting ? 'Subiendo...' : 'Actualizar Logo'}
+              <div className="flex-grow w-full space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="logoFile" className="font-semibold">Subir nuevo archivo</Label>
+                    <Input id="logoFile" type="file" accept="image/*" {...register('logoFile')} disabled={isSubmitting} className="cursor-pointer file:bg-primary file:text-white file:border-none file:rounded-full file:px-4 file:mr-4 h-12" />
+                </div>
+                <Button type="submit" disabled={isSubmitting || !logoFile} className="w-full sm:w-auto rounded-full px-8 shadow-lg">
+                  {isSubmitting ? (
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Actualizando...</>
+                  ) : 'Actualizar Logo'}
                 </Button>
               </div>
             </div>
