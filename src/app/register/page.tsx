@@ -17,41 +17,14 @@ import {
 } from "@/components/ui/select";
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const COLOMBIA_DATA: Record<string, string[]> = {
-  "Amazonas": ["Leticia", "Puerto Nariño"],
-  "Antioquia": ["Medellín", "Bello", "Itagüí", "Envigado", "Apartadó", "Rionegro", "Turbo"],
-  "Arauca": ["Arauca", "Arauquita", "Saravena", "Tame"],
-  "Atlántico": ["Barranquilla", "Soledad", "Malambo", "Sabanalarga", "Puerto Colombia"],
-  "Bogotá D.C.": ["Bogotá"],
-  "Bolívar": ["Cartagena", "Magangué", "Turbaco", "Arjona", "El Carmen de Bolívar"],
-  "Boyacá": ["Tunja", "Duitama", "Sogamoso", "Chiquinquirá", "Puerto Boyacá"],
-  "Caldas": ["Manizales", "La Dorada", "Riosucio", "Villamaría"],
-  "Caquetá": ["Florencia", "San Vicente del Caguán", "Cartagena del Chairá"],
-  "Casanare": ["Yopal", "Aguazul", "Paz de Ariporo", "Villanueva"],
-  "Cauca": ["Popayán", "Santander de Quilichao", "Puerto Tejada", "Patía"],
-  "Cesar": ["Valledupar", "Aguachica", "Agustín Codazzi", "Bosconia"],
-  "Chocó": ["Quibdó", "Istmina", "Condoto", "El Carmen de Atrato"],
-  "Córdoba": ["Montería", "Cereté", "Sahagún", "Lorica", "Montelíbano"],
-  "Cundinamarca": ["Soacha", "Facatativá", "Girardot", "Zipaquirá", "Chia", "Fusagasugá"],
-  "Guainía": ["Inírida"],
-  "Guaviare": ["San José del Guaviare", "Calamar", "El Retorno"],
-  "Huila": ["Neiva", "Pitalito", "Garzón", "La Plata"],
-  "La Guajira": ["Riohacha", "Maicao", "Uribia", "Manaure", "Palomino", "San Juan del Cesar"],
-  "Magdalena": ["Santa Marta", "Ciénaga", "Fundación", "El Banco", "Plato"],
-  "Meta": ["Villavicencio", "Acacías", "Granada", "Puerto López"],
-  "Nariño": ["Pasto", "Tumaco", "Ipiales", "Túquerres"],
-  "Norte de Santander": ["Cúcuta", "Ocaña", "Villa del Rosario", "Los Patios", "Pamplona"],
-  "Putumayo": ["Mocoa", "Puerto Asís", "Orito", "Sibundoy"],
-  "Quindío": ["Armenia", "Calarcá", "La Tebaida", "Montenegro"],
-  "Risaralda": ["Pereira", "Dosquebradas", "Santa Rosa de Cabal", "La Virginia"],
-  "San Andrés y Providencia": ["San Andrés", "Providencia"],
-  "Santander": ["Bucaramanga", "Floridablanca", "Girón", "Piedecuesta", "Barrancabermeja"],
-  "Sucre": ["Sincelejo", "Corozal", "San Marcos", "Tolú"],
-  "Tolima": ["Ibagué", "Espinal", "Melgar", "Mariquita", "Líbano"],
-  "Valle del Cauca": ["Cali", "Buenaventura", "Palmira", "Tuluá", "Yumbo", "Cartago", "Buga"],
-  "Vaupés": ["Mitú", "Carurú"],
-  "Vichada": ["Puerto Carreño", "La Primavera", "Cumaribo"]
-};
+const DEPARTAMENTOS_COLOMBIA = [
+  "Amazonas", "Antioquia", "Arauca", "Atlántico", "Bogotá D.C.", "Bolívar", "Boyacá", 
+  "Caldas", "Caquetá", "Casanare", "Cauca", "Cesar", "Chocó", "Córdoba", 
+  "Cundinamarca", "Guainía", "Guaviare", "Huila", "La Guajira", "Magdalena", 
+  "Meta", "Nariño", "Norte de Santander", "Putumayo", "Quindío", "Risaralda", 
+  "San Andrés y Providencia", "Santander", "Sucre", "Tolima", "Valle del Cauca", 
+  "Vaupés", "Vichada"
+];
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -90,8 +63,13 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!formData.department || !formData.city) {
-      setError('Por favor selecciona tu departamento y ciudad.');
+    if (!formData.department) {
+      setError('Por favor selecciona tu departamento.');
+      return;
+    }
+
+    if (!formData.city.trim()) {
+      setError('Por favor escribe tu ciudad o municipio.');
       return;
     }
 
@@ -106,8 +84,7 @@ export default function RegisterPage() {
     }
   };
 
-  const departments = Object.keys(COLOMBIA_DATA).sort();
-  const cities = formData.department ? COLOMBIA_DATA[formData.department].sort() : [];
+  const departments = DEPARTAMENTOS_COLOMBIA.sort();
 
   return (
     <div className="container flex min-h-[90vh] items-center justify-center py-12">
@@ -169,7 +146,7 @@ export default function RegisterPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Departamento</Label>
-                  <Select onValueChange={(val) => setFormData({...formData, department: val, city: ''})}>
+                  <Select onValueChange={(val) => setFormData({...formData, department: val})}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecciona..." />
                     </SelectTrigger>
@@ -181,20 +158,14 @@ export default function RegisterPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Ciudad / Municipio</Label>
-                  <Select 
-                    disabled={!formData.department}
-                    onValueChange={(val) => setFormData({...formData, city: val})}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecciona..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {cities.map((city: string) => (
-                        <SelectItem key={city} value={city}>{city}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="city">Ciudad / Municipio</Label>
+                  <Input
+                    id="city"
+                    placeholder="Escribe tu ciudad"
+                    value={formData.city}
+                    onChange={(e) => setFormData({...formData, city: e.target.value})}
+                    required
+                  />
                 </div>
               </div>
 
