@@ -13,8 +13,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Upload } from 'lucide-react';
+import { Upload, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
   heroImageFile: z
@@ -62,7 +63,6 @@ export default function HeroImageForm() {
         setPreviewImage(settings.heroImageUrl);
       }
     } else {
-        // Set a default placeholder if no image is in settings
         setPreviewImage("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxITEhUTExIWFhUXGB8bGBcXGBcZIBcgGBcaGBodHRodHSggGBolGxgaITEhJSorLi4uFx8zODMtNygtLisBCgoKDg0OGxAQGi8lICUvLS0tLzEtLS0tLi0tLS0vLS0uLS0tLS0tLS4rLS0tLS0tLy0tLSstLS0tLS0tLS0tLf/AABEIAQMAwgMBIgACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABLEAACAQIEAwQHAwgIBAUFAAABAhEAAwQSITEFQVEGImFxEzKBkaGxwUJS0QcUI2JygrLwJDNzkqLC4fE0U2OzFRYlQ6MXdNLT4v/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EADARAAICAQMBBwMDBAMAAAAAAAABAhEDEiExQQQTIlFhcfAyocFSkeEjgbHRBTPx/aAAwDAQACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABLEAACAQIEAwQHAwgIBAUFAAABAhEAAwQSITEFQVEGImFxEzKBkaGxwUJS0QcUI2JygrLwJDNzkqLC4fE0U2OzFRYlQ6MXdNLT4v/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EADARAAICAQMBBwMDBAMAAAAAAAABAhEDEiExQQQTIlFhcfAyocFSkeEjgbHRBTPx/9k=");
     }
   }, [settings, heroImageFile]);
@@ -111,8 +111,8 @@ export default function HeroImageForm() {
         console.error("Error updating hero image:", error);
         toast({ 
           variant: 'destructive', 
-          title: 'Error', 
-          description: error.message || 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' 
+          title: 'Error de subida', 
+          description: 'No se pudo subir la imagen. Es muy probable que necesites configurar CORS en tu bucket de Storage para permitir subidas desde este dominio.' 
         });
     } finally {
         setIsSubmitting(false);
@@ -125,7 +125,15 @@ export default function HeroImageForm() {
         <CardTitle>Configuración de la Página de Inicio</CardTitle>
         <CardDescription>Sube la imagen principal que se muestra en la cabecera de la tienda.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        <Alert variant="destructive" className="bg-destructive/10">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error de Red / CORS</AlertTitle>
+          <AlertDescription className="text-xs">
+            Si recibes <code>net::ERR_FAILED</code>, debes configurar el CORS de tu bucket en Google Cloud Console.
+          </AlertDescription>
+        </Alert>
+
         {isLoadingSettings ? (
           <Skeleton className="h-48 w-full" />
         ) : (
