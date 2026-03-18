@@ -39,15 +39,24 @@ export default function ProfilePage() {
     );
   }
 
+  const validatePassword = (pass: string) => {
+    const minLength = pass.length >= 8;
+    const hasUpper = /[A-Z]/.test(pass);
+    const hasLower = /[a-z]/.test(pass);
+    const hasNumber = /[0-9]/.test(pass);
+    const hasSpecial = /[^A-Za-z0-9]/.test(pass);
+    return minLength && hasUpper && hasLower && hasNumber && hasSpecial;
+  };
+
   const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
 
-    if (newPassword.length < 6) {
+    if (!validatePassword(newPassword)) {
       toast({
         variant: 'destructive',
-        title: 'Contraseña muy corta',
-        description: 'La contraseña debe tener al menos 6 caracteres.',
+        title: 'Contraseña no válida',
+        description: 'Debe tener 8+ caracteres, incluyendo mayúscula, minúscula, número y carácter especial.',
       });
       return;
     }
@@ -233,7 +242,7 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle>Seguridad de la Cuenta</CardTitle>
-              <CardDescription>Actualiza tu contraseña para mantener tu cuenta segura.</CardDescription>
+              <CardDescription>Actualiza tu contraseña. Debe tener 8+ caracteres, mayúscula, minúscula, número y símbolo.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handlePasswordUpdate} className="max-w-md space-y-4">
@@ -245,7 +254,7 @@ export default function ProfilePage() {
                       type={showPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Mínimo 6 caracteres"
+                      placeholder="Ej: Verano2024!"
                       required
                     />
                     <Button 

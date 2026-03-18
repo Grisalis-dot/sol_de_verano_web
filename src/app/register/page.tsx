@@ -20,10 +20,25 @@ export default function RegisterPage() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect') || '/profile';
 
+  const validatePassword = (pass: string) => {
+    const minLength = pass.length >= 8;
+    const hasUpper = /[A-Z]/.test(pass);
+    const hasLower = /[a-z]/.test(pass);
+    const hasNumber = /[0-9]/.test(pass);
+    const hasSpecial = /[^A-Za-z0-9]/.test(pass);
+    return minLength && hasUpper && hasLower && hasNumber && hasSpecial;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError('');
+
+    if (!validatePassword(password)) {
+      setError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.');
+      return;
+    }
+
+    setIsLoading(true);
     try {
       await register(name, email, password);
       router.push(redirect);
@@ -70,12 +85,16 @@ export default function RegisterPage() {
               <Input
                 id="password"
                 type="password"
+                placeholder="Mín. 8 caracteres (Aa1!)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
+              <p className="text-[10px] text-muted-foreground">
+                Debe incluir mayúscula, minúscula, número y símbolo.
+              </p>
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-xs text-destructive bg-destructive/10 p-2 rounded">{error}</p>}
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? 'Creando cuenta...' : 'Registrarse'}
             </Button>
