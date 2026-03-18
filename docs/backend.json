@@ -9,9 +9,14 @@
         "id": { "type": "string" },
         "email": { "type": "string", "format": "email" },
         "name": { "type": "string" },
+        "documentId": { "type": "string", "description": "CC or NIT" },
+        "phone": { "type": "string" },
+        "department": { "type": "string" },
+        "city": { "type": "string" },
+        "addressDetail": { "type": "string" },
         "addresses": { "type": "array", "items": { "type": "string" } }
       },
-      "required": ["id", "email", "name"]
+      "required": ["id", "email", "name", "documentId", "phone"]
     },
     "Product": {
       "title": "Product",

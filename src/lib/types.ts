@@ -51,6 +51,11 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  documentId: string;
+  phone: string;
+  department: string;
+  city: string;
+  addressDetail: string;
   addresses: string[];
   orders?: Order[];
 };

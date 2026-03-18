@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -17,9 +18,9 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { useFirebase } from '@/firebase/provider';
-import type { User, Order } from '@/lib/types';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import type { User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
-import {mockOrders} from "@/lib/data";
 
 interface AuthContextType {
   user: User | null;
@@ -27,7 +28,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, pass: string) => Promise<void>;
   logout: () => void;
-  register: (name: string, email: string, pass: string) => Promise<void>;
+  register: (userData: Omit<User, 'id' | 'orders' | 'addresses'> & { password: string }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -36,24 +37,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const { auth } = useFirebase();
+  const { auth, firestore } = useFirebase();
   const router = useRouter();
 
   useEffect(() => {
-    if (!auth) {
-        if (!loading) setLoading(true);
+    if (!auth || !firestore) {
         return;
     }
-    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
         setFirebaseUser(fbUser);
-        setUser({
-          id: fbUser.uid,
-          name: fbUser.displayName || 'Usuario',
-          email: fbUser.email || '',
-          addresses: ['Calle Falsa 123, Palomino, La Guajira'], 
-          orders: mockOrders, 
-        });
+        const docRef = doc(firestore, 'users', fbUser.uid);
+        const docSnap = await getDoc(docRef);
+        
+        if (docSnap.exists()) {
+          setUser(docSnap.data() as User);
+        } else {
+          // Fallback if firestore document doesn't exist yet
+          setUser({
+            id: fbUser.uid,
+            name: fbUser.displayName || 'Usuario',
+            email: fbUser.email || '',
+            documentId: '',
+            phone: '',
+            department: '',
+            city: '',
+            addressDetail: '',
+            addresses: [],
+            orders: [],
+          });
+        }
       } else {
         setFirebaseUser(null);
         setUser(null);
@@ -62,40 +75,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, [auth, loading]);
+  }, [auth, firestore]);
 
   const login = async (email: string, pass: string) => {
-    await signInWithEmailAndPassword(auth, email, pass);
+    await signInWithEmailAndPassword(auth!, email, pass);
   };
 
-  const register = async (name: string, email: string, pass: string) => {
+  const register = async (data: Omit<User, 'id' | 'orders' | 'addresses'> & { password: string }) => {
+    if (!auth || !firestore) return;
+
     const userCredential = await createUserWithEmailAndPassword(
       auth,
-      email,
-      pass
+      data.email,
+      data.password
     );
-    if (userCredential.user) {
-      await updateProfile(userCredential.user, {
-        displayName: name,
-      });
-      
-      const updatedUser = getAuth().currentUser;
-      if (updatedUser) {
-        // We need to manually set the state because onAuthStateChanged might not fire immediately
-        setFirebaseUser(updatedUser);
-        setUser({
-            id: updatedUser.uid,
-            name: updatedUser.displayName || 'Usuario',
-            email: updatedUser.email || '',
-            addresses: [],
-            orders: [],
-        });
-      }
-    }
+
+    const firebaseUser = userCredential.user;
+
+    await updateProfile(firebaseUser, {
+      displayName: data.name,
+    });
+
+    const newUser: User = {
+      id: firebaseUser.uid,
+      name: data.name,
+      email: data.email,
+      documentId: data.documentId,
+      phone: data.phone,
+      department: data.department,
+      city: data.city,
+      addressDetail: data.addressDetail,
+      addresses: [`${data.addressDetail}, ${data.city}, ${data.department}`],
+      orders: [],
+    };
+
+    // Save to Firestore
+    await setDoc(doc(firestore, 'users', firebaseUser.uid), newUser);
+    
+    setFirebaseUser(firebaseUser);
+    setUser(newUser);
   };
 
   const logout = async () => {
-    await signOut(auth);
+    await signOut(auth!);
     router.push('/');
   };
 
