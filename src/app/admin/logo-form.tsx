@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useDoc, useMemoFirebase, useStorage } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,6 @@ export default function LogoForm() {
   const storage = useStorage();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentLogo, setCurrentLogo] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const settingsDocRef = useMemoFirebase(() => {
@@ -39,81 +39,48 @@ export default function LogoForm() {
     return doc(firestore, 'settings', 'logo');
   }, [firestore]);
 
-  const { data: settings, isLoading: isLoadingSettings } = useDoc<HomePageSettings>(settingsDocRef);
+  const { data: settings, isLoading } = useDoc<HomePageSettings>(settingsDocRef);
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { errors: formErrors },
-  } = useForm<LogoFormData>({
+  const { register, handleSubmit, watch, reset } = useForm<LogoFormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      logoFile: null,
-    }
   });
 
   const logoFile = watch('logoFile');
 
   useEffect(() => {
-    if (settings?.logoUrl) {
-      setCurrentLogo(settings.logoUrl);
-      if (!logoFile) {
-        setPreviewImage(settings.logoUrl);
-      }
-    } else {
-      setPreviewImage('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7xQo2niKOX_WzYmq4ofBGz3f9oGYVQYOCRA&s');
-    }
+    if (settings?.logoUrl && !logoFile) setPreviewImage(settings.logoUrl);
   }, [settings, logoFile]);
 
   useEffect(() => {
     if (logoFile && logoFile instanceof File) {
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewImage(reader.result as string);
-      };
+      reader.onloadend = () => setPreviewImage(reader.result as string);
       reader.readAsDataURL(logoFile);
-    } else if (currentLogo) {
-      setPreviewImage(currentLogo);
     }
-  }, [logoFile, currentLogo]);
-
+  }, [logoFile]);
 
   const onSubmit = async (data: LogoFormData) => {
-    if (!firestore || !storage || !settingsDocRef) return;
-    
-    if (!data.logoFile || !(data.logoFile instanceof File)) {
-        toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: 'Por favor, selecciona un archivo de imagen válido.',
-        });
-        return;
-    }
-
+    if (!firestore || !storage || !settingsDocRef || !data.logoFile) return;
     setIsSubmitting(true);
-    
     try {
-        const file = data.logoFile;
-        const storageRef = ref(storage, `logo/${Date.now()}-${file.name}`);
-        
+        // Delete old logo if exists
+        if (settings?.logoUrl) {
+          try {
+            const oldRef = ref(storage, settings.logoUrl);
+            await deleteObject(oldRef);
+          } catch (e) { console.warn("Could not delete old logo", e); }
+        }
+
+        const file = data.logoFile as File;
+        const storageRef = ref(storage, `brand/logo-${Date.now()}`);
         await uploadBytes(storageRef, file);
         const downloadURL = await getDownloadURL(storageRef);
 
         await setDoc(settingsDocRef, { logoUrl: downloadURL }, { merge: true });
-
-        setCurrentLogo(downloadURL);
-        setPreviewImage(downloadURL);
-        toast({ title: 'Logo actualizado', description: 'El nuevo logo se mostrará en toda la web.' });
-        reset(); 
-    } catch (error: any) {
-        console.error("Error updating logo:", error);
-        toast({ 
-            variant: 'destructive', 
-            title: 'Error', 
-            description: error.message || 'No se pudo guardar la imagen. Revisa las reglas de CORS en tu bucket de Storage.' 
-        });
+        toast({ title: 'Logo actualizado' });
+        reset();
+    } catch (error) {
+        toast({ variant: 'destructive', title: 'Error al subir logo' });
     } finally {
         setIsSubmitting(false);
     }
@@ -123,42 +90,22 @@ export default function LogoForm() {
     <Card>
       <CardHeader>
         <CardTitle>Logo del Sitio</CardTitle>
-        <CardDescription>Sube el logo que aparecerá en el encabezado.</CardDescription>
+        <CardDescription>Sube el logo principal.</CardDescription>
       </CardHeader>
       <CardContent>
-        {isLoadingSettings ? (
-          <Skeleton className="h-24 w-full" />
-        ) : (
+        {isLoading ? <Skeleton className="h-24 w-full" /> : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Logo Actual</Label>
-              {previewImage ? (
-                <div className="relative h-20 w-20 bg-muted/30 p-2 rounded-md border flex items-center justify-center">
-                  <Image src={previewImage} alt="Vista previa del logo" width={64} height={64} className="object-contain" />
-                </div>
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed">
-                  <p className="text-xs text-muted-foreground">No hay logo</p>
-                </div>
-              )}
+            <div className="flex items-center gap-4">
+              <div className="relative h-20 w-20 bg-muted/30 p-2 rounded-md border flex items-center justify-center">
+                {previewImage && <Image src={previewImage} alt="Logo" width={64} height={64} className="object-contain" />}
+              </div>
+              <div className="flex-grow space-y-2">
+                <Input type="file" accept="image/*" {...register('logoFile')} disabled={isSubmitting} />
+                <Button type="submit" disabled={isSubmitting || !logoFile} size="sm">
+                  {isSubmitting ? 'Subiendo...' : 'Actualizar Logo'}
+                </Button>
+              </div>
             </div>
-            
-            <div className="space-y-2">
-                <Label htmlFor="logoFile">Subir Nuevo Logo</Label>
-                <Input
-                    id="logoFile"
-                    type="file"
-                    accept="image/*,.svg"
-                    className="file:text-foreground"
-                    {...register('logoFile')}
-                    disabled={isSubmitting}
-                />
-                {formErrors.logoFile && <p className="text-sm text-destructive">{formErrors.logoFile.message as string}</p>}
-            </div>
-            
-            <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Guardando...' : <><Upload className="mr-2 h-4 w-4" /> Guardar Logo</>}
-            </Button>
           </form>
         )}
       </CardContent>

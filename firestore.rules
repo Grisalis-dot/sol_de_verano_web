@@ -1,108 +1,56 @@
-/**
- * This ruleset enforces a strict security model for an e-commerce application.
- *
- * Core Philosophy:
- * The security model is built on a user-ownership principle. All user-specific data,
- * such as orders and shipping addresses, is strictly private and can only be accessed
- * by the user who owns it. Publicly accessible data, like products, is segregated
- * into its own top-level collection for performance and clarity.
- *
- * Data Structure:
- * User-specific data is hierarchically organized under the `/users/{userId}` path.
- * This structure leverages Firestore's path-based security, making ownership checks
- * simple and performant. Public data, like products, resides in the top-level
- * `/products` collection.
- *
- * Key Security Decisions:
- * - User Enumeration is Disabled: Listing the top-level `/users` collection is
- *   explicitly forbidden to protect user privacy.
- * - Ownership is Enforced by Path: Access to any document within the
- *   `/users/{userId}` tree requires the authenticated user's UID to match the
- *   `{userId}` in the path.
- * - Product Management: Products are publicly readable by anyone. Write operations
- *   (create, update, delete) are restricted to a designated administrator.
- *
- * Denormalization for Authorization:
- * The data structure is designed to avoid slow and costly `get()` calls in rules.
- * By nesting user data under `/users/{userId}`, we can authorize access based on
- * the document path alone.
- *
- * Structural Segregation:
- * The ruleset maintains a clean separation between public data (`/products`) and
- * private user data (`/users`). This is a secure and efficient pattern that simplifies
- * rules for list operations and prevents accidental data exposure.
- */
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function to check if the user is the designated administrator.
     function isAdmin() {
-      return request.auth.token.email == 'soldeverano@gmail.com';
+      return request.auth != null && request.auth.token.email == 'soldeverano@gmail.com';
     }
     
-    // Checks if the requesting user's UID matches the document's owner ID from the path.
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return request.auth != null && request.auth.uid == userId;
     }
 
-    /**
-     * @description Publicly readable product catalog.
-     * @path        /products/{productId}
-     * @allow       (read) Any user (signed in or not) can read product details.
-     * @allow       (write) Only the designated administrator can manage products.
-     * @principle   Public Read with Admin-Only Writes.
-     */
     match /products/{productId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
-    /**
-     * @description A user's own profile document.
-     * @path        /users/{userId}
-     * @allow       (read) An authenticated user reading their own profile.
-     * @allow       (create, update) An authenticated user creating/updating their own profile.
-     * @deny        (list) Any user attempting to list all user profiles.
-     * @deny        (get) A user trying to read another user's profile.
-     * @principle   Restricts access to a user's own data and prevents user enumeration.
-     */
     match /users/{userId} {
-      allow get, create, update: if isOwner(userId);
-      allow list, delete: if false; // Deleting users should be handled via Firebase Console.
+      allow get, create, update: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
     }
     
-    /**
-     * @description Application-wide settings (e.g. hero image, logo).
-     * @path        /settings/{settingId}
-     * @allow       (read) Publicly readable.
-     * @allow       (write) Admin-only write access.
-     * @principle   Centralized configuration with role-based write access.
-     */
+    match /orders/{orderId} {
+      allow create: if request.auth != null;
+      allow read, update: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin();
+    }
+
     match /settings/{settingId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
+    }
+    
+    match /supplier_payments/{paymentId} {
+      allow read, write: if isAdmin();
+    }
+    
+    match /notifications/{notificationId} {
+      allow read, write: if isAdmin();
     }
   }
 }
 
-// Rules for Firebase Storage
 service firebase.storage {
   match /b/{bucket}/o {
-  
-    // Helper function to check if the user is the designated administrator.
     function isAdmin() {
       return request.auth != null && request.auth.token.email == 'soldeverano@gmail.com';
     }
-
-    // Public read access for all files is a common pattern for product images
-    // and other public assets. This is necessary for the client app to display them.
     match /{allPaths=**} {
       allow read: if true;
-      // Allow write (create, update, delete) only for the administrator.
-      // This secures uploads for products, logo, and hero images.
-      allow write: if isAdmin();
+      allow write, delete: if isAdmin();
     }
   }
 }

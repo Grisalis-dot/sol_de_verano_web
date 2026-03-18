@@ -1,3 +1,4 @@
+
 export type Category = {
   id: string;
   name: string;
@@ -20,13 +21,13 @@ export type Product = {
   category: string;
   images: string[];
   videos?: string[];
-  stock: number; // Stock total, o stock para productos sin variantes
+  stock: number;
   slug: string;
   variants?: ProductVariant[];
 };
 
 export type CartItem = {
-  id: string; // Combination of product.id and variant.id
+  id: string;
   productId: string;
   name: string;
   price: number;
@@ -38,6 +39,8 @@ export type CartItem = {
 
 export type Order = {
   id: string;
+  userId: string;
+  userName: string;
   date: string;
   total: number;
   status: 'Pendiente' | 'Pagado' | 'Enviado' | 'Entregado';
@@ -49,7 +52,32 @@ export type User = {
   name: string;
   email: string;
   addresses: string[];
-  orders: Order[];
+  orders?: Order[];
+};
+
+export type CompanyInfo = {
+  name: string;
+  nit: string;
+  address: string;
+  email: string;
+  phone: string;
+};
+
+export type SupplierPayment = {
+  id: string;
+  supplierName: string;
+  concept: string;
+  amount: number;
+  date: string;
+};
+
+export type Notification = {
+  id: string;
+  title: string;
+  message: string;
+  type: 'stock' | 'order';
+  read: boolean;
+  createdAt: string;
 };
 
 export type HomePageSettings = {
