@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { categories } from '@/lib/data';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
@@ -54,6 +54,9 @@ export default function Header() {
           <Sheet>
             <SheetTrigger asChild><Button variant="ghost" size="icon"><Menu className="w-6 h-6" /></Button></SheetTrigger>
             <SheetContent side="left" className="bg-background">
+              <SheetHeader>
+                <SheetTitle className="sr-only">Menú de Navegación</SheetTitle>
+              </SheetHeader>
               <nav className="flex flex-col space-y-6 mt-12">
                 <Link href="/" className="font-headline text-3xl font-bold text-primary mb-6">Sol de Verano</Link>
                 {categories.map((cat) => (
