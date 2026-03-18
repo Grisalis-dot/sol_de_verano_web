@@ -4,32 +4,80 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
+import { useFirestore } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { User, Package, MapPin, Edit, Lock, Eye, EyeOff } from 'lucide-react';
-import type { Order } from '@/lib/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { User, Package, MapPin, Edit, Lock, Eye, EyeOff, Save } from 'lucide-react';
+import type { Order, User as UserType } from '@/lib/types';
 import { updatePassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 
+const DEPARTAMENTOS_COLOMBIA = [
+  "Amazonas", "Antioquia", "Arauca", "Atlántico", "Bogotá D.C.", "Bolívar", "Boyacá", 
+  "Caldas", "Caquetá", "Casanare", "Cauca", "Cesar", "Chocó", "Córdoba", 
+  "Cundinamarca", "Guainía", "Guaviare", "Huila", "La Guajira", "Magdalena", 
+  "Meta", "Nariño", "Norte de Santander", "Putumayo", "Quindío", "Risaralda", 
+  "San Andrés y Providencia", "Santander", "Sucre", "Tolima", "Valle del Cauca", 
+  "Vaupés", "Vichada"
+].sort();
+
+const profileSchema = z.object({
+  name: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
+  documentId: z.string().min(5, 'CC o NIT inválido.'),
+  phone: z.string().min(7, 'Teléfono inválido.'),
+  department: z.string().min(1, 'Selecciona un departamento.'),
+  city: z.string().min(2, 'Escribe tu ciudad.'),
+  addressDetail: z.string().min(5, 'Escribe tu dirección detallada.'),
+});
+
+type ProfileFormData = z.infer<typeof profileSchema>;
+
 export default function ProfilePage() {
   const { user, firebaseUser, loading } = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
 
+  const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
+  const { register: registerProfile, handleSubmit: handleSubmitProfile, control, reset } = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
+  });
+
   useEffect(() => {
     if (!loading && !user) {
       router.replace('/login?redirect=/profile');
     }
-  }, [user, loading, router]);
+    if (user) {
+      reset({
+        name: user.name,
+        documentId: user.documentId,
+        phone: user.phone,
+        department: user.department,
+        city: user.city,
+        addressDetail: user.addressDetail,
+      });
+    }
+  }, [user, loading, router, reset]);
 
   if (loading || !user) {
     return (
@@ -38,6 +86,30 @@ export default function ProfilePage() {
         </div>
     );
   }
+
+  const onUpdateProfile = async (data: ProfileFormData) => {
+    if (!firestore || !firebaseUser) return;
+    setIsUpdatingProfile(true);
+    try {
+      const userRef = doc(firestore, 'users', firebaseUser.uid);
+      await updateDoc(userRef, {
+        ...data,
+        addresses: [`${data.addressDetail}, ${data.city}, ${data.department}`]
+      });
+      toast({
+        title: 'Perfil actualizado',
+        description: 'Tus datos han sido guardados correctamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar el perfil.',
+      });
+    } finally {
+      setIsUpdatingProfile(false);
+    }
+  };
 
   const validatePassword = (pass: string) => {
     const minLength = pass.length >= 8;
@@ -80,7 +152,6 @@ export default function ProfilePage() {
       setNewPassword('');
       setConfirmPassword('');
     } catch (error: any) {
-      console.error(error);
       if (error.code === 'auth/requires-recent-login') {
         toast({
           variant: 'destructive',
@@ -91,7 +162,7 @@ export default function ProfilePage() {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'No se pudo actualizar la contraseña. Inténtalo de nuevo más tarde.',
+          description: 'No se pudo actualizar la contraseña.',
         });
       }
     } finally {
@@ -195,20 +266,59 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle>Información del Perfil</CardTitle>
-              <CardDescription>Edita tu información personal de contacto.</CardDescription>
+              <CardDescription>Edita tu información personal y de contacto.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                      <Label htmlFor="name">Nombre Completo</Label>
-                      <Input id="name" defaultValue={user.name} />
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="email">Correo Electrónico</Label>
-                      <Input id="email" type="email" defaultValue={user.email} disabled className="bg-muted" />
-                  </div>
-                </div>
-                <Button className="mt-2"><Edit className="mr-2 h-4 w-4" /> Guardar Cambios</Button>
+            <CardContent>
+                <form onSubmit={handleSubmitProfile(onUpdateProfile)} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Nombre Completo</Label>
+                            <Input id="name" {...registerProfile('name')} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Correo Electrónico (No editable)</Label>
+                            <Input id="email" type="email" value={user.email} disabled className="bg-muted" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="documentId">CC o NIT</Label>
+                            <Input id="documentId" {...registerProfile('documentId')} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="phone">Teléfono / WhatsApp</Label>
+                            <Input id="phone" {...registerProfile('phone')} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Departamento</Label>
+                            <Controller
+                                name="department"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Selecciona..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {DEPARTAMENTOS_COLOMBIA.map(dept => (
+                                                <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="city">Ciudad / Municipio</Label>
+                            <Input id="city" {...registerProfile('city')} />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="addressDetail">Dirección Específica</Label>
+                        <Input id="addressDetail" {...registerProfile('addressDetail')} placeholder="Calle, número, apto..." />
+                    </div>
+                    <Button type="submit" disabled={isUpdatingProfile} className="w-full sm:w-auto">
+                        {isUpdatingProfile ? 'Guardando...' : <><Save className="mr-2 h-4 w-4" /> Guardar Cambios</>}
+                    </Button>
+                </form>
             </CardContent>
           </Card>
         </TabsContent>
@@ -221,19 +331,18 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
                {user.addresses && user.addresses.length > 0 ? user.addresses.map((address, index) => (
-                   <div key={index} className="border p-4 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
+                   <div key={index} className="border p-4 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white shadow-sm">
                        <div className="flex items-start gap-3">
                          <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                          <p className="text-sm">{address}</p>
                        </div>
                        <div className="flex gap-2 w-full sm:w-auto">
-                         <Button variant="outline" size="sm" className="flex-1 sm:flex-none">Editar</Button>
+                         <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => reset()}>Restablecer</Button>
                        </div>
                    </div>
                )) : (
                  <p className="text-sm text-muted-foreground">No tienes direcciones guardadas.</p>
                )}
-               <Button variant="secondary" className="w-full sm:w-auto">Añadir Nueva Dirección</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -242,7 +351,7 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle>Seguridad de la Cuenta</CardTitle>
-              <CardDescription>Actualiza tu contraseña. Debe tener 8+ caracteres, mayúscula, minúscula, número y símbolo.</CardDescription>
+              <CardDescription>Actualiza tu contraseña periódicamente.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handlePasswordUpdate} className="max-w-md space-y-4">
