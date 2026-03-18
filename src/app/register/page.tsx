@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, type FormEvent } from 'react';
@@ -18,14 +17,40 @@ import {
 } from "@/components/ui/select";
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const COLOMBIA_DATA = {
-  "La Guajira": ["Palomino", "Riohacha", "Maicao", "Uribia"],
-  "Magdalena": ["Santa Marta", "Ciénaga", "Fundación"],
-  "Atlántico": ["Barranquilla", "Soledad", "Puerto Colombia"],
-  "Bolívar": ["Cartagena", "Magangué", "Turbaco"],
-  "Antioquia": ["Medellín", "Envigado", "Bello", "Rionegro"],
+const COLOMBIA_DATA: Record<string, string[]> = {
+  "Amazonas": ["Leticia", "Puerto Nariño"],
+  "Antioquia": ["Medellín", "Bello", "Itagüí", "Envigado", "Apartadó", "Rionegro", "Turbo"],
+  "Arauca": ["Arauca", "Arauquita", "Saravena", "Tame"],
+  "Atlántico": ["Barranquilla", "Soledad", "Malambo", "Sabanalarga", "Puerto Colombia"],
   "Bogotá D.C.": ["Bogotá"],
-  "Valle del Cauca": ["Cali", "Palmira", "Buenaventura"]
+  "Bolívar": ["Cartagena", "Magangué", "Turbaco", "Arjona", "El Carmen de Bolívar"],
+  "Boyacá": ["Tunja", "Duitama", "Sogamoso", "Chiquinquirá", "Puerto Boyacá"],
+  "Caldas": ["Manizales", "La Dorada", "Riosucio", "Villamaría"],
+  "Caquetá": ["Florencia", "San Vicente del Caguán", "Cartagena del Chairá"],
+  "Casanare": ["Yopal", "Aguazul", "Paz de Ariporo", "Villanueva"],
+  "Cauca": ["Popayán", "Santander de Quilichao", "Puerto Tejada", "Patía"],
+  "Cesar": ["Valledupar", "Aguachica", "Agustín Codazzi", "Bosconia"],
+  "Chocó": ["Quibdó", "Istmina", "Condoto", "El Carmen de Atrato"],
+  "Córdoba": ["Montería", "Cereté", "Sahagún", "Lorica", "Montelíbano"],
+  "Cundinamarca": ["Soacha", "Facatativá", "Girardot", "Zipaquirá", "Chia", "Fusagasugá"],
+  "Guainía": ["Inírida"],
+  "Guaviare": ["San José del Guaviare", "Calamar", "El Retorno"],
+  "Huila": ["Neiva", "Pitalito", "Garzón", "La Plata"],
+  "La Guajira": ["Riohacha", "Maicao", "Uribia", "Manaure", "Palomino", "San Juan del Cesar"],
+  "Magdalena": ["Santa Marta", "Ciénaga", "Fundación", "El Banco", "Plato"],
+  "Meta": ["Villavicencio", "Acacías", "Granada", "Puerto López"],
+  "Nariño": ["Pasto", "Tumaco", "Ipiales", "Túquerres"],
+  "Norte de Santander": ["Cúcuta", "Ocaña", "Villa del Rosario", "Los Patios", "Pamplona"],
+  "Putumayo": ["Mocoa", "Puerto Asís", "Orito", "Sibundoy"],
+  "Quindío": ["Armenia", "Calarcá", "La Tebaida", "Montenegro"],
+  "Risaralda": ["Pereira", "Dosquebradas", "Santa Rosa de Cabal", "La Virginia"],
+  "San Andrés y Providencia": ["San Andrés", "Providencia"],
+  "Santander": ["Bucaramanga", "Floridablanca", "Girón", "Piedecuesta", "Barrancabermeja"],
+  "Sucre": ["Sincelejo", "Corozal", "San Marcos", "Tolú"],
+  "Tolima": ["Ibagué", "Espinal", "Melgar", "Mariquita", "Líbano"],
+  "Valle del Cauca": ["Cali", "Buenaventura", "Palmira", "Tuluá", "Yumbo", "Cartago", "Buga"],
+  "Vaupés": ["Mitú", "Carurú"],
+  "Vichada": ["Puerto Carreño", "La Primavera", "Cumaribo"]
 };
 
 export default function RegisterPage() {
@@ -81,8 +106,8 @@ export default function RegisterPage() {
     }
   };
 
-  const departments = Object.keys(COLOMBIA_DATA);
-  const cities = formData.department ? (COLOMBIA_DATA as any)[formData.department] : [];
+  const departments = Object.keys(COLOMBIA_DATA).sort();
+  const cities = formData.department ? COLOMBIA_DATA[formData.department].sort() : [];
 
   return (
     <div className="container flex min-h-[90vh] items-center justify-center py-12">
