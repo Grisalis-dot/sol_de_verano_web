@@ -5,7 +5,7 @@ import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useStorage } from '@/firebase';
-import { collection, addDoc, updateDoc, doc } from 'firebase/firestore';
+import { collection, setDoc, doc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import {
@@ -165,37 +165,15 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
   };
 
   const onSubmit = async (data: ProductFormData) => {
-    if (!firestore) return;
+    if (!firestore || !storage) return;
     setIsLoading(true);
 
     try {
-        const totalStock = isBeachwear 
-            ? (data.variants || []).reduce((sum, v) => sum + Number(v.stock), 0)
-            : Number(data.stock);
+        // Generar o usar ID existente
+        const currentProductId = product?.id || doc(collection(firestore, 'products')).id;
+        const docRef = doc(firestore, 'products', currentProductId);
 
-        const baseProductData = {
-            name: data.name,
-            description: data.description,
-            price: Number(data.price),
-            category: data.category,
-            stock: totalStock,
-            slug: generateSlug(data.name),
-            variants: isBeachwear ? data.variants : [],
-        };
-
-        let currentProductId = product?.id;
-        let docRef;
-
-        // Si es un producto nuevo, lo creamos primero para obtener el ID
-        if (!currentProductId) {
-            const newDoc = await addDoc(collection(firestore, 'products'), baseProductData);
-            currentProductId = newDoc.id;
-            docRef = newDoc;
-        } else {
-            docRef = doc(firestore, 'products', currentProductId);
-        }
-
-        // Subida de archivos (imágenes y videos nuevos)
+        // Subir archivos primero (necesitamos las URLs antes de guardar el doc)
         const newImageUrls = await uploadFiles(data.images, currentProductId, 'images');
         const newVideoUrls = await uploadFiles(data.videos, currentProductId, 'videos');
         
@@ -208,29 +186,48 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             return;
         }
 
-        // Actualización final con URLs de archivos y datos completos
-        // Usamos patrón no bloqueante para la actualización final
-        updateDoc(docRef, {
-            ...baseProductData,
+        const totalStock = isBeachwear 
+            ? (data.variants || []).reduce((sum, v) => sum + Number(v.stock), 0)
+            : Number(data.stock);
+
+        const finalProductData = {
+            id: currentProductId,
+            name: data.name,
+            description: data.description,
+            price: Number(data.price),
+            category: data.category,
+            stock: totalStock,
+            slug: generateSlug(data.name),
+            variants: isBeachwear ? data.variants : [],
             images: finalImages,
             videos: finalVideos,
-        }).then(() => {
-            toast({ title: product ? 'Producto actualizado' : 'Producto creado' });
-            setIsLoading(false);
-            setIsOpen(false);
-        }).catch(async (serverError) => {
-            setIsLoading(false);
-            const permissionError = new FirestorePermissionError({
-                path: docRef.path,
-                operation: 'update',
-                requestResourceData: { ...baseProductData, images: finalImages, videos: finalVideos },
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
+        };
 
-    } catch (error) {
+        // Guardado no bloqueante
+        setDoc(docRef, finalProductData, { merge: true })
+            .then(() => {
+                toast({ title: product ? 'Producto actualizado' : 'Producto creado' });
+                setIsLoading(false);
+                setIsOpen(false);
+            })
+            .catch(async (serverError) => {
+                setIsLoading(false);
+                const permissionError = new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'write',
+                    requestResourceData: finalProductData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
+
+    } catch (error: any) {
         setIsLoading(false);
-        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo procesar el producto.' });
+        console.error("Error processing product:", error);
+        toast({ 
+            variant: 'destructive', 
+            title: 'Error', 
+            description: error.message || 'No se pudo procesar el producto.' 
+        });
     }
 };
 
