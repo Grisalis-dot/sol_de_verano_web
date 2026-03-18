@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -29,7 +30,7 @@ import type { Product } from '@/lib/types';
 import { categories } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { PlusCircle, Trash2, X, Loader2 } from 'lucide-react';
+import { PlusCircle, Trash2, X, Loader2, Video } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -153,8 +154,13 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
       const fileId = uuidv4();
       const storagePath = `products/${productId}/${type}/${fileId}-${file.name}`;
       const storageRef = ref(storage, storagePath);
-      await uploadBytes(storageRef, file);
-      return await getDownloadURL(storageRef);
+      try {
+        await uploadBytes(storageRef, file);
+        return await getDownloadURL(storageRef);
+      } catch (e) {
+        console.error(`Error uploading ${type}:`, e);
+        throw new Error(`Error al subir ${type === 'images' ? 'imágenes' : 'videos'}. Verifica la configuración de red.`);
+      }
     });
 
     return Promise.all(uploadPromises);
@@ -162,6 +168,10 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
 
   const handleRemoveExistingImage = (imageUrl: string) => {
     setExistingImages(prev => prev.filter(url => url !== imageUrl));
+  };
+
+  const handleRemoveExistingVideo = (videoUrl: string) => {
+    setExistingVideos(prev => prev.filter(url => url !== videoUrl));
   };
 
   const onSubmit = async (data: ProductFormData) => {
@@ -172,15 +182,24 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         const currentProductId = product?.id || doc(collection(firestore, 'products')).id;
         const docRef = doc(firestore, 'products', currentProductId);
 
-        // Subir archivos nuevos si existen
-        const newImageUrls = await uploadFiles(data.images, currentProductId, 'images');
-        const newVideoUrls = await uploadFiles(data.videos, currentProductId, 'videos');
+        // Intentar subir archivos
+        let newImageUrls: string[] = [];
+        let newVideoUrls: string[] = [];
+        
+        try {
+          newImageUrls = await uploadFiles(data.images, currentProductId, 'images');
+          newVideoUrls = await uploadFiles(data.videos, currentProductId, 'videos');
+        } catch (uploadError: any) {
+          toast({ variant: 'destructive', title: 'Error de subida', description: uploadError.message });
+          setIsSubmitting(false);
+          return;
+        }
         
         const finalImages = [...existingImages, ...newImageUrls];
         const finalVideos = [...existingVideos, ...newVideoUrls];
 
         if (finalImages.length === 0) {
-            toast({ variant: 'destructive', title: 'Error', description: 'El producto debe tener al menos una imagen.' });
+            toast({ variant: 'destructive', title: 'Faltan imágenes', description: 'El producto debe tener al menos una imagen.' });
             setIsSubmitting(false);
             return;
         }
@@ -209,6 +228,7 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         setIsOpen(false);
 
     } catch (error: any) {
+        console.error("Firestore error:", error);
         if (error.message?.includes('permission-denied')) {
              errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: 'products',
@@ -217,8 +237,8 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
         } else {
             toast({ 
                 variant: 'destructive', 
-                title: 'Error de red', 
-                description: 'No se pudo guardar el producto. Por favor, verifica tu conexión.' 
+                title: 'Error al guardar', 
+                description: 'No se pudo guardar el producto en la base de datos.' 
             });
         }
     } finally {
@@ -314,8 +334,10 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
               </div>
             )}
 
-            <div className="space-y-3">
-              <Label className="text-foreground font-semibold">Imágenes del Producto</Label>
+            <div className="space-y-4 border-t pt-4">
+              <Label className="text-foreground font-semibold flex items-center gap-2">
+                Imágenes del Producto <span className="text-xs font-normal text-muted-foreground">(Múltiples permitidas)</span>
+              </Label>
               <Input id="images" type="file" accept="image/*" multiple {...register('images')} className="file:bg-primary file:text-white file:rounded-full file:px-4 file:mr-4 file:border-none bg-white cursor-pointer" disabled={isSubmitting} />
               
               <div className="flex flex-wrap gap-3 mt-3">
@@ -330,6 +352,25 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
                  {imagePreviews.map((preview, index) => (
                   <div key={index} className="relative w-28 h-28">
                     <Image src={preview} alt="Vista previa" fill className="rounded-xl object-cover border-2 border-primary/20 shadow-md" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-4 border-t pt-4">
+              <Label className="text-foreground font-semibold flex items-center gap-2">
+                Videos del Producto <Video className="h-4 w-4 text-primary" />
+              </Label>
+              <Input id="videos" type="file" accept="video/*" multiple {...register('videos')} className="file:bg-primary file:text-white file:rounded-full file:px-4 file:mr-4 file:border-none bg-white cursor-pointer" disabled={isSubmitting} />
+              
+              <div className="flex flex-wrap gap-3 mt-3">
+                {existingVideos.map((url, index) => (
+                  <div key={index} className="relative w-28 h-28 group bg-muted rounded-xl flex items-center justify-center border-2 border-primary/10">
+                    <Video className="h-8 w-8 text-primary/40" />
+                    <Button type="button" variant="destructive" size="icon" className="absolute -top-2 -right-2 h-7 w-7 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemoveExistingVideo(url)} disabled={isSubmitting}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                    <span className="absolute bottom-1 text-[8px] text-center w-full truncate px-1">Video {index + 1}</span>
                   </div>
                 ))}
               </div>
