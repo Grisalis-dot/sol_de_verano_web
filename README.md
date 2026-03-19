@@ -1,55 +1,75 @@
 # Sol de Verano - Boutique Palomino
 
-Este es el proyecto web para la tienda **Sol de Verano**, una boutique de moda playera y accesorios artesanales basada en Palomino, Colombia.
+Este es el proyecto web oficial de **Sol de Verano**, una boutique exclusiva de moda playera y accesorios artesanales inspirada en la magia de Palomino, La Guajira, Colombia.
 
-## Configuración de Git (Subir a GitHub)
+## 🚀 Guía de Inicio Rápido (Subir a GitHub)
 
-Para subir este proyecto a tu repositorio de GitHub, ejecuta los siguientes comandos en tu terminal:
+Para vincular este proyecto con tu repositorio remoto y asegurar tu código, ejecuta los siguientes comandos en tu terminal local:
 
-1. **Inicializar repositorio local:**
+1. **Inicializar el repositorio local:**
    ```bash
    git init
    ```
 
-2. **Vincular con el repositorio remoto:**
+2. **Vincular con el repositorio de GitHub:**
    ```bash
    git remote add origin https://github.com/Grisalis-dot/sol_de_verano_web.git
    ```
 
-3. **Agregar archivos al área de preparación:**
+3. **Preparar los archivos para el commit:**
    ```bash
    git add .
    ```
 
-4. **Crear el primer commit:**
+4. **Crear el primer commit descriptivo:**
    ```bash
-   git commit -m "Initial commit - Sol de Verano Web"
+   git commit -m "Initial commit - Estructura completa Sol de Verano Web"
    ```
 
-5. **Asegurar la rama principal:**
+5. **Asegurar la rama principal (main):**
    ```bash
    git branch -M main
    ```
 
-6. **Subir los archivos:**
+6. **Subir los archivos a GitHub:**
    ```bash
    git push -u origin main
    ```
 
-## Stack Tecnológico
+## 🛠️ Stack Tecnológico
 
-- **Framework**: Next.js 14 (App Router)
-- **UI**: Shadcn/UI + Tailwind CSS
-- **Base de Datos & Auth**: Firebase (Firestore, Auth, Storage)
-- **Componentes**: Lucide React para iconos.
+- **Frontend**: [Next.js 14](https://nextjs.org/) (App Router) con TypeScript.
+- **UI/UX**: [Tailwind CSS](https://tailwindcss.com/) + [Shadcn/UI](https://ui.shadcn.com/) para un diseño elegante y responsivo.
+- **Iconografía**: [Lucide React](https://lucide.dev/).
+- **Backend & Base de Datos**: [Firebase](https://firebase.google.com/) (Firestore para datos, Auth para clientes/admin, Storage para multimedia).
+- **Gestión de Estado**: React Hooks (Context API para Carrito y Autenticación).
 
-## Notas Importantes de Firebase
+## ✨ Características Principales
 
-### Configuración de CORS
-Si tienes problemas subiendo imágenes desde el editor, debes habilitar CORS en tu bucket de Google Cloud Storage:
-1. Abre Cloud Shell en Google Cloud Console.
-2. Crea `cors.json`: `echo '[{"origin": ["*"], "method": ["GET", "POST", "PUT", "DELETE"], "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600}]' > cors.json`
-3. Aplica: `gsutil cors set cors.json gs://studio-1549571208-abbf2.appspot.com`
+- **Catálogo Dinámico**: Filtrado por categorías (Ropa de Playa, Sombreros, Accesorios).
+- **Gestión de Variantes**: Soporte para múltiples tallas, colores y control de stock individual.
+- **Panel Administrativo Robusto**:
+    - Gestión de inventario (Crear, Editar, Eliminar productos).
+    - Subida de múltiples imágenes y videos por producto.
+    - Notificaciones de stock bajo y nuevos pedidos.
+    - Registro de pagos a proveedores y control de egresos.
+- **Experiencia de Usuario**: Carrito de compras persistente, perfil de usuario con historial de pedidos y actualización de datos personales.
+
+## ⚠️ Configuración Crítica de Firebase
+
+### Habilitar Subida de Imágenes (CORS)
+Para que el administrador pueda subir imágenes y videos desde el editor, es **obligatorio** configurar las políticas de CORS en el bucket de Google Cloud Storage:
+
+1. Abre [Google Cloud Console](https://console.cloud.google.com/).
+2. Activa el **Cloud Shell** (icono `>_` arriba a la derecha).
+3. Crea el archivo de configuración:
+   ```bash
+   echo '[{"origin": ["*"], "method": ["GET", "POST", "PUT", "DELETE"], "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600}]' > cors.json
+   ```
+4. Aplica la configuración a tu bucket:
+   ```bash
+   gsutil cors set cors.json gs://studio-1549571208-abbf2.appspot.com
+   ```
 
 ---
-Hecho con amor por el Prototipador de Apps en Firebase Studio.
+Desarrollado con ❤️ para Sol de Verano - Boutique Palomino.
