@@ -10,24 +10,29 @@ Este es el proyecto web oficial de **Sol de Verano**, una boutique exclusiva de 
 - **Backend & Base de Datos**: [Firebase](https://firebase.google.com/) (Firestore para datos, Auth para clientes/admin, Storage para multimedia).
 - **Gestión de Estado**: React Hooks (Context API para Carrito y Autenticación).
 
+## 🔐 Panel Administrativo
+El panel administrativo permite:
+- Gestionar el inventario (imágenes, videos, tallas y colores).
+- Recibir notificaciones de stock bajo y nuevos pedidos.
+- Configurar la imagen hero y el logo de la tienda.
+- Registrar pagos a proveedores.
+
 ## 🚀 Guía para subir a GitHub
 
-Sigue estos pasos en tu terminal local para guardar tu proyecto:
+Si el terminal dice "working tree clean", significa que ya has guardado los cambios. Sigue estos pasos para subirlos a tu cuenta de GitHub:
 
-1. **Inicializar Git**:
-   ```bash
-   git init
-   ```
-2. **Vincular Repositorio**:
+1. **Vincular el Repositorio Remoto** (solo la primera vez):
    ```bash
    git remote add origin https://github.com/Grisalis-dot/sol_de_verano_web.git
    ```
-3. **Preparar y Guardar Cambios**:
+
+2. **Preparar y Guardar Cambios Actualizados**:
    ```bash
    git add .
-   git commit -m "Primer commit: Estructura completa Sol de Verano Web"
+   git commit -m "Actualización: Documentación y mejoras en panel admin"
    ```
-4. **Subir Código**:
+
+3. **Subir Código**:
    ```bash
    git branch -M main
    git push -u origin main
@@ -48,3 +53,4 @@ Es **obligatorio** configurar las políticas de CORS en el bucket de Storage par
 
 ---
 Desarrollado con ❤️ para Sol de Verano - Boutique Palomino.
+_Última actualización: Marzo 2024_
