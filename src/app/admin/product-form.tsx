@@ -217,25 +217,28 @@ export default function ProductForm({ isOpen, setIsOpen, product }: ProductFormP
             videos: finalVideos,
         };
 
-        // Non-blocking Firestore update
-        setDoc(docRef, finalProductData, { merge: true })
-          .catch((error: any) => {
-            errorEmitter.emit('permission-error', new FirestorePermissionError({
-                path: 'products',
-                operation: 'write',
-                requestResourceData: finalProductData
-            }));
-          });
+        // Blocking Firestore update (Esperamos a que termine de guardar)
+        await setDoc(docRef, finalProductData, { merge: true });
         
         toast({ title: product ? 'Producto actualizado' : 'Producto creado' });
         setIsOpen(false);
 
     } catch (error: any) {
         console.error("Submission error:", error);
+        
+        // Detectar si el error fue por permisos (intentar subir con otro correo)
+        if (error.code === 'permission-denied') {
+             errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: 'products',
+                operation: 'write',
+                requestResourceData: {}
+            }));
+        }
+
         toast({ 
             variant: 'destructive', 
-            title: 'Error inesperado', 
-            description: 'Ocurrió un problema al procesar los datos.' 
+            title: 'Error al guardar', 
+            description: error.message || 'Verifica que hayas iniciado sesión como administrador.' 
         });
     } finally {
         setIsSubmitting(false);

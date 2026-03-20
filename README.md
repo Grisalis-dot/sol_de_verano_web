@@ -17,7 +17,21 @@ El panel administrativo permite:
 - Configurar la imagen hero y el logo de la tienda.
 - Registrar pagos a proveedores.
 
-## 🚀 Guía para subir a GitHub
+## 💻 Ejecución en Local
+
+1. **Instalar Dependencias**:
+   ```bash
+   npm install
+   ```
+
+2. **Iniciar Servidor de Desarrollo**:
+   Asegúrate de tener configurado tu archivo `.env.local` con las credenciales de Firebase.
+   ```bash
+   npm run dev
+   ```
+   Luego abre http://localhost:3000 en tu navegador.
+
+## � Guía para subir a GitHub
 
 Si el terminal dice "working tree clean", significa que ya has guardado los cambios. Sigue estos pasos para subirlos a tu cuenta de GitHub:
 
